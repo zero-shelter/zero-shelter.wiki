@@ -51,8 +51,8 @@ AI 개발 중 발생하는 수많은 보안 경고를 분석해
 
 ## 상세 문서
 
-- [[Development-Flow]] — 개발 일정과 PR 흐름
-- [[User-Journey]] — 설치부터 첫 실행·CI 연동까지
+- [[Development‐Flow]] — 개발 일정과 PR 흐름
+- [[User‐Journey]] — 설치부터 첫 실행·CI 연동까지
 - [[Architecture]] — 전체 레이어와 실행 시퀀스
 
 ## v1 범위
