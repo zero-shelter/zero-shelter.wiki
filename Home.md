@@ -1,33 +1,37 @@
 # Zero Shelter
 
-AI 개발 중 발생하는 수많은 보안 경고를 분석해
-**지금 고쳐야 할 항목만 골라주는 로컬 보안 도구**입니다.
+의존성 스캐너가 쏟아내는 수많은 보안 경고에서
+**지금 고칠 항목만 골라주는 로컬 보안 도구**입니다.
+코딩 에이전트가 그 판정을 알고 시작하도록 Agent Hook으로 context에 전달할 수 있습니다.
 
-> 아래 내용은 2026-08-20 기준 `main`을 반영합니다.
+> 아래 내용은 2026-08-24 기준 `main`을 반영합니다.
+> 제품의 동작·명령어·아키텍처 정본은 저장소 문서이며, 이 Wiki는 일정·PR 흐름·결정 기록을 중심으로 유지합니다.
 
 | 원칙 | 설명 |
 |---|---|
 | Local-first | 분석 결과를 외부로 보내지 않음 |
 | Deterministic | 같은 입력에는 항상 같은 결과 |
 | No LLM at runtime | 실행 중 LLM을 사용하지 않음 |
+| No network calls of our own | 도구 자체의 network·telemetry는 추가하지 않음. scanner의 동작은 구분함 |
 | Noise reduction | 수많은 경고를 우선순위가 있는 목록으로 축소 |
 
 ## 현재 상태
 
 | 영역 | 현재 상태 |
 |---|---|
-| `main` | judge 파이프라인·baseline·SARIF·agent hook·benchmark·패키지 메타데이터 포함 |
-| 입력 | `npm audit` 항상 실행, `osv-scanner` 선택 실행, pnpm/npm 6/yarn v1 계열 advisories 형식 지원 |
-| 테스트 | 로컬 확인 기준 6개 파일, 97개 테스트 통과 |
-| CI | Ubuntu·macOS·Windows 테스트와 서드파티 문서 freshness 검사 |
-| 패키지 | `0.0.1` 배포 준비 완료. 2026-08-20 기준 npm registry에는 아직 미배포 |
+| `main` | judge·baseline·SARIF·HTML·history·agent hook·Claude Code plugin 포함 |
+| 입력 | npm/pnpm audit 실행, `osv-scanner` 선택 실행, npm 6/pnpm advisories 형식 지원. yarn v1은 osv-scanner 경로 사용 |
+| 테스트 | 21개 파일, 197개 테스트 통과 |
+| CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
+| 패키지 | `0.0.5` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
 | benchmark | 외부 저장소 4개 캡처, 47~54% 보고량 감소. 정답 라벨은 아직 없음 |
 
 ## 기능이 완성되는 과정
 
 ```text
 스캐너 결과 → 정규화 → 취약점 병합 → 우선순위 계산 → baseline
-    ├→ Text / JSON / SARIF
+    ├→ Text / JSON / SARIF / HTML
+    ├→ 실행 이력(JSONL)
     └→ Agent Hook context
 ```
 
@@ -42,17 +46,24 @@ AI 개발 중 발생하는 수많은 보안 경고를 분석해
 | 기여 문서 | #24 | CONTRIBUTING·영문 문서 | main 반영 |
 | 패키징 | #34 | `bin`, `files`, `prepublishOnly` 정리 | 배포 준비 완료 |
 | 한·영 문서 | #35 | README.ko와 README 주장 정정 | main 반영 |
+| CLI/설치 UX | #42~#44 | version, no-scan exit 2, Node 20 안내 | main 반영 |
+| Agent 배포 | #45 | Claude Code plugin과 5개 skill | main 반영 |
+| 출력·조치 안내 | #48~#52, #62~#63, #70 | 조치 명령, SARIF, HTML, history, 용어 설명 | main 반영 |
+| scanner·CI 보강 | #55~#60 | pnpm audit, 병합 보강, install QA, OIDC publish | main 반영 |
+| Agent 운영·거버넌스 | #67~#75, #38 | skill, AGENTS, 접근성, 기여 규칙 | main 반영 |
 
 ## 현재 main에서 사용할 수 있는 것
 
 | 상황 | 사용 방법 |
 |---|---|
 | 저장소를 clone한 개발자 | `npm ci && npm run build && npm run judge` |
-| 이미 빌드된 소스 | `npm run judge` |
-| 패키지 배포 이후 사용자 | `npx zero-shelter judge` |
+| npm package 사용자 | `npx zero-shelter judge` 또는 `npm i -D zero-shelter` |
+| 설치 버전 확인 | `npx zero-shelter --version` 또는 `npx zero-shelter version` |
+| 실행 이력 기록·조회 | `npx zero-shelter judge --record` → `npx zero-shelter history` |
+| 사람이 보는 리포트 | `npx zero-shelter judge --format html --output report.html` |
 | 코딩 에이전트 hook | `npx zero-shelter hook` |
 
-> `npx zero-shelter judge`는 패키지가 npm에 publish된 이후의 사용자 명령입니다. 현재는 소스 저장소 실행을 기준으로 확인합니다.
+> 현재 npm latest는 `0.0.5`입니다. 저장소 문서의 상세 사용법과 exit code 계약을 우선 확인하세요.
 
 ## 상세 문서
 
@@ -75,7 +86,8 @@ AI 개발 중 발생하는 수많은 보안 경고를 분석해
 | 의존성 중복 제거 | 프롬프트 intent rule |
 | 우선순위 판단 | 개발 환경 점검 |
 | baseline ratchet | 라벨 기반 정확도 측정 |
-| text·JSON·SARIF 출력 | npm publish와 release |
-| Agent Hook context | — |
+| text·JSON·SARIF·HTML 출력 | — |
+| baseline ratchet·실행 history | — |
+| Agent Hook context | prompt intent detection·prompt 재작성 |
 
 > 모든 PR이 사용자 기능을 직접 추가하는 것은 아닙니다. 일부 PR은 내부 기반, 문서, 테스트, benchmark, 패키징을 추가합니다.

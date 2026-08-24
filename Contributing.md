@@ -1,5 +1,10 @@
 # 기여 가이드
 
+제품 동작·CLI contract·architecture의 정본은 저장소의
+[`CONTRIBUTING.md`](https://github.com/zero-shelter/zero-shelter/blob/main/CONTRIBUTING.md),
+[`AGENTS.md`](https://github.com/zero-shelter/zero-shelter/blob/main/AGENTS.md),
+문서와 spec입니다. 이 Wiki는 현재 진행 흐름과 결정 기록을 보완합니다.
+
 ## 개발 환경
 
 | 항목 | 기준 |
@@ -14,6 +19,9 @@ git clone https://github.com/zero-shelter/zero-shelter.git
 cd zero-shelter
 npm ci
 npm test
+npm run typecheck
+npm run build
+npm run qa
 ```
 
 ## 로컬 검증 명령
@@ -25,9 +33,12 @@ npm test
 | `npm run build` | `dist/` 빌드 |
 | `npm run judge` | 빌드된 CLI로 현재 프로젝트 검사 |
 | `npm run third-party` | 서드파티 문서 생성 |
+| `npm run qa` | packed package 설치·first-run QA |
 | `npm pack --dry-run` | npm package 포함 파일 확인 |
 
-현재 `main`에서 로컬 확인된 결과는 테스트 97개, typecheck, build 모두 통과입니다.
+2026-08-24 기준 `main`은 21개 테스트 파일, 197개 테스트가 통과했고
+Ubuntu·macOS·Windows test matrix와 Linux·Windows package install QA가
+통과했습니다. 수치는 다음 CI 실행에서 다시 확인합니다.
 
 ## 리뷰 기준
 
@@ -45,7 +56,11 @@ npm test
 
 ## CI
 
-CI는 Ubuntu·macOS·Windows matrix에서 typecheck와 test를 실행합니다. 별도 job은 `THIRD_PARTY.md`와 `THIRD_PARTY.ko.md`가 package.json과 어긋나지 않는지 확인합니다.
+CI는 Ubuntu·macOS·Windows matrix에서 typecheck와 test를 실행합니다. 별도
+install-experience job은 packed package를 Linux·Windows에 설치해 first-run을
+확인하고, self job은 저장소 자체를 두 scanner와 SARIF 경로까지 실행합니다.
+또 다른 job은 `THIRD_PARTY.md`와 `THIRD_PARTY.ko.md`가 package.json과
+어긋나지 않는지 확인합니다.
 
 ## 언어와 커밋
 

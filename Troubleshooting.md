@@ -2,7 +2,8 @@
 
 ## `npx zero-shelter judge`가 404인 경우
 
-현재 package는 `0.0.1` 배포 준비 상태지만 npm registry에는 아직 없습니다.
+현재 `zero-shelter@0.0.5`는 npm registry에 publish되어 있습니다. 404가 발생하면
+package 이름·registry 설정·네트워크를 먼저 확인합니다.
 
 소스 저장소에서는 다음을 사용합니다.
 
@@ -12,11 +13,35 @@ npm run build
 npm run judge
 ```
 
-npm publish 이후에만 다음 흐름을 사용합니다.
+npm package를 확인하려면 다음을 사용합니다.
 
 ```bash
+npx --yes zero-shelter@latest judge
+npx --yes zero-shelter@latest --version
+```
+
+## `cannot judge …: no scanner produced a report`가 표시되는 경우
+
+lockfile이 없거나 scanner가 하나도 결과를 만들지 못했다는 뜻입니다. 이것은
+깨끗한 결과가 아니므로 exit code `2`입니다.
+
+```bash
+npm i --package-lock-only
 npx zero-shelter judge
 ```
+
+스캔되어 Finding이 없었던 경우만 `nothing new to fix`, exit code `0`입니다.
+
+## `zero-shelter needs Node 20 or later`가 표시되는 경우
+
+현재 package는 Node.js 20 이상을 요구합니다.
+
+```bash
+node --version
+```
+
+Node를 업그레이드한 뒤 다시 실행합니다. 이 오류는 scanner를 실행하기 전에
+검사되며 exit code `2`로 끝납니다.
 
 ## `osv-scanner skipped`가 표시되는 경우
 
@@ -56,6 +81,7 @@ baseline은 현재 backlog를 없애는 것이 아니라, 이후 새로 들어�
 | 터미널 | 기본 text |
 | 프로그램·agent | `--format json` 또는 `--json` |
 | GitHub Security 탭 | `--format sarif --output zero-shelter.sarif` |
+| 브라우저 리포트 | `--format html --lang ko --output report.html` |
 | 점수 원인 확인 | `--explain` |
 
 SARIF 업로드 job에는 `security-events: write` permission이 필요합니다.
@@ -63,3 +89,6 @@ SARIF 업로드 job에는 `security-events: write` permission이 필요합니다
 ## Hook이 아무것도 출력하지 않는 경우
 
 baseline에 승인된 Finding만 있거나, 오류를 조용히 삼킨 경우입니다. hook은 prompt를 막지 않고 항상 exit code `0`으로 끝나는 설계입니다. 상세 동작은 [[Agent-Hook]]을 참고합니다.
+
+실행 사이의 변화가 필요하면 `judge --record`를 먼저 실행한 뒤
+`zero-shelter history`를 사용합니다. history는 자동으로 기록되지 않습니다.
