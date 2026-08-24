@@ -75,6 +75,9 @@
 - [[Contributing]] — 개발 환경과 리뷰 규칙
 - [[Troubleshooting]] — 실행 오류와 해결 방법
 - [[Release]] — 패키징·배포 체크리스트
+- [[Quality-Gates]] — 공개 품질 기준과 출시 게이트
+- [[QA-Cases]] — 재사용 가능한 QA 검사 목록
+- [[QA-Reports]] — 날짜별 공개 검사 요약
 
 ## 현재 v1 범위
 
