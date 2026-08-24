@@ -1,0 +1,9 @@
+# QA Reports
+
+This index contains public, dated summaries of quality-gate inspections.
+
+Each report records the inspected scope, the quality gates considered, release blocker status, known limitations, and next actions. Detailed reproduction evidence remains out of the Wiki unless it is synthetic and safe to publish.
+
+## Reports
+
+- [[QA-Reports/2026-08-23|2026-08-23]] — initial QA catalogue and report template
