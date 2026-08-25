@@ -6,4 +6,5 @@ Each report records the inspected scope, the quality gates considered, release b
 
 ## Reports
 
+- [[QA-Reports/2026-08-24|2026-08-24]] — change-review validation for PR #78
 - [[QA-Reports/2026-08-23|2026-08-23]] — initial QA catalogue and report template
