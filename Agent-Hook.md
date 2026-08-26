@@ -34,6 +34,7 @@ payload.
 | Situation | Behaviour |
 |---|---|
 | Unresolved findings exist | Passes up to 5 of the highest-priority ones, along with any fix command that is available, as `hookSpecificOutput` |
+| More findings or commands exist | States the total and how many were not shown |
 | All approved in the baseline | Prints nothing |
 | No scanner, baseline error, payload error | Exits quietly |
 | Every execution path | exit code `0` |
@@ -41,7 +42,7 @@ payload.
 Example context:
 
 ```text
-zero-shelter: this project has 9 unaddressed dependency finding(s). Highest priority first:
+zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
 - critical minimist (GHSA-XXXX, fixed in 1.2.8)
 Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
 ```
@@ -99,6 +100,7 @@ npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.j
 | 상황 | 동작 |
 |---|---|
 | 미해결 Finding 있음 | 우선순위 높은 최대 5개와 가능한 조치 명령을 `hookSpecificOutput`으로 전달 |
+| 더 많은 Finding·조치 명령 있음 | 전체 개수와 표시하지 않은 개수를 함께 알림 |
 | baseline에 모두 승인됨 | 아무것도 출력하지 않음 |
 | scanner 없음·baseline 오류·payload 오류 | 조용히 종료 |
 | 모든 실행 경로 | exit code `0` |
@@ -106,7 +108,7 @@ npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.j
 예시 context:
 
 ```text
-zero-shelter: this project has 9 unaddressed dependency finding(s). Highest priority first:
+zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
 - critical minimist (GHSA-XXXX, fixed in 1.2.8)
 Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
 ```

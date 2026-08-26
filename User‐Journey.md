@@ -110,6 +110,8 @@ This records the current result in `.zero-shelter/baseline.json`. From the next 
 | `--record` | record this run in `.zero-shelter/history.jsonl` |
 | `--baseline <file>` | change the baseline path |
 | `--cwd <dir>` | change the project path being judged |
+| `--version` | print the installed package version |
+| `--no-color` | disable ANSI colors in human-readable text, including when `FORCE_COLOR` is set |
 
 `version`, `history [--json] [--last <n>]` and `hook` are separate commands.
 
@@ -125,6 +127,11 @@ npx zero-shelter judge --format html --lang ko --output report.html
 with no network access and no separate build, and it holds the fix commands,
 the agent prompt, the score reasoning and the baseline/history state in one
 file.
+
+Since `0.0.6`, the report also says how many older runs, findings, or commands
+are not shown, has a copy fallback when the browser blocks the clipboard API,
+meets the documented text contrast target, and uses logical layout properties so
+another language can change direction without rebuilding the report.
 
 ## CI integration
 
@@ -281,6 +288,8 @@ npx zero-shelter judge --update-baseline
 | `--record` | 현재 실행을 `.zero-shelter/history.jsonl`에 기록 |
 | `--baseline <file>` | baseline 경로 변경 |
 | `--cwd <dir>` | 검사할 프로젝트 경로 변경 |
+| `--version` | 설치된 package version 출력 |
+| `--no-color` | `FORCE_COLOR`가 설정되어도 사람이 읽는 text의 ANSI 색상 끄기 |
 
 `version`, `history [--json] [--last <n>]`, `hook`은 별도 command입니다.
 
@@ -295,6 +304,10 @@ npx zero-shelter judge --format html --lang ko --output report.html
 `history`는 요청한 실행만 JSONL로 기록합니다. HTML report는 네트워크나 별도
 빌드 없이 열 수 있고, 조치 명령·에이전트 prompt·점수 근거·baseline/history
 상태를 한 파일에 담습니다.
+
+`0.0.6`부터는 숨겨진 실행·Finding·command의 개수도 알려주며, 브라우저 clipboard
+차단 시 복사 대체 동작을 제공하고, 문서화한 text contrast 기준과 다른 언어의
+방향을 지원하는 logical layout을 사용합니다.
 
 ## CI 연동
 

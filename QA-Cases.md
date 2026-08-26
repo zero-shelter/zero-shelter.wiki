@@ -2,6 +2,8 @@
 
 This page is the reusable public case catalogue for the v1 judgment flow. Each case describes a sanitized input condition and its expected behavior. The matching automated test or dated QA report supplies execution evidence.
 
+The repository's detailed QA baseline lives in [`docs/qa/`](https://github.com/zero-shelter/zero-shelter/tree/main/docs/qa). This Wiki catalogue is a reader-facing summary; its grouped IDs are Wiki references, while the repository case IDs remain canonical for implementation and CI evidence.
+
 ## Case fields
 
 | Field | Meaning |
@@ -19,7 +21,8 @@ This page is the reusable public case catalogue for the v1 judgment flow. Each c
 | BASE-01 | Run with a valid `npm audit` report only. | Findings are parsed, ranked, and reported without requiring another scanner. | Required |
 | BASE-02 | Run with matching npm and OSV reports. | Shared aliases become one finding and preserve their source information. | Required |
 | BASE-03 | Create and reapply a baseline. | Accepted findings are separated from new findings without changing their identity. | Required |
-| BASE-04 | Render a normal result. | Text, JSON, SARIF, and hook output agree on the underlying judgment. | Required |
+| BASE-04 | Render a normal result. | Text, JSON, SARIF, HTML, and hook output agree on the underlying judgment. | Required |
+| BASE-05 | Disable human text color explicitly. | `--no-color` overrides `FORCE_COLOR` without changing findings, machine output, or exit code. | Required |
 
 ## Complex cases
 
@@ -29,6 +32,7 @@ This page is the reusable public case catalogue for the v1 judgment flow. Each c
 | COMPLEX-02 | Process a large, valid finding set. | The command completes without changing the result because of input volume. | Required |
 | COMPLEX-03 | Compare direct and transitive dependencies with different fix information. | Rank reasons and remediation language remain accurate for each dependency type. | Required |
 | COMPLEX-04 | Limit displayed findings with `--top`. | Display is limited without changing total counts, baseline state, or the underlying order. | Required |
+| COMPLEX-05 | Open and copy an HTML report from disk. | Contrast remains readable, copy has a browser fallback, and the report stays self-contained. | Required |
 
 ## Error cases
 
@@ -45,8 +49,10 @@ This page is the reusable public case catalogue for the v1 judgment flow. Each c
 | --- | --- | --- | --- |
 | BOUNDARY-01 | Two findings have the same score. | Their order is stable and independent of input order. | Required |
 | BOUNDARY-02 | A report has no findings. | The result distinguishes an empty successful scan from an unreadable scan. | Required |
+| BOUNDARY-03 | Run a read-only command. | `judge` without `--record` or `--update-baseline` does not write to the project. | Required |
 | CONSISTENCY-01 | Equivalent reports arrive in a different order. | Fingerprints, merged findings, ordering, and baseline decisions match. | Required |
 | CONSISTENCY-02 | A scanner source recorded by a baseline is missing later. | The report does not claim that the finding was fixed or no longer reported. | Required |
+| CONSISTENCY-03 | Documentation claims are checked against the CLI. | README commands, formats, and languages remain accepted by the current CLI. | Required |
 
 ## Case lifecycle
 

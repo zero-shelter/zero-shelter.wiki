@@ -23,7 +23,7 @@ to a coding agent through the Agent Hook, so a session starts already knowing it
 | Input | runs npm/pnpm audit, runs `osv-scanner` optionally, reads npm 6 and pnpm advisories formats. yarn v1 goes through the osv-scanner path |
 | Tests | 24 files, 211 tests passing |
 | CI | tests on Ubuntu/macOS/Windows, package install QA, a run against this repository itself, third-party doc freshness check |
-| Package | published to npm as a preview. Shipped via GitHub Release + OIDC workflow |
+| Package | `0.0.6` preview published to npm. Shipped via GitHub Release + OIDC workflow |
 | benchmark | 4 external repositories captured, 47–54% less reported. No ground-truth labels yet |
 
 ## How the pieces came together
@@ -44,13 +44,15 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | Validation | #30 | external benchmark and labelling protocol | captures landed, labels pending |
 | Agent integration | #31 | `zero-shelter hook` context injection | in main |
 | Contribution docs | #24 | CONTRIBUTING, English documentation | in main |
-| Packaging | #34 | `bin`, `files`, `prepublishOnly` cleanup | ready to publish |
+| Packaging | #34 | `bin`, `files`, `prepublishOnly` cleanup | published |
 | Korean/English docs | #35 | README.ko, corrections to the claims in README | in main |
+| Color control | #65~#66 | explicit `--no-color` for human text under `FORCE_COLOR` | in main |
 | CLI and install UX | #42~#44 | version, exit 2 when nothing was scanned, Node 20 notice | in main |
 | Agent distribution | #45 | Claude Code plugin and 5 skills | in main |
 | Output and remediation | #48~#52, #62~#63, #70 | fix commands, SARIF, HTML, history, glossary | in main |
 | scanner and CI hardening | #55~#60 | pnpm audit, better merging, install QA, OIDC publish | in main |
 | Agent operations and governance | #67~#75, #38 | skills, AGENTS, accessibility, contribution rules | in main |
+| Translation, QA and claims | #76, #78~#83 | docs sync, executable QA, claim checks, translation-ready report, 0.0.6 and Windows coverage | in main |
 
 ## What you can use on main today
 
@@ -62,6 +64,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | Recording and reading run history | `npx zero-shelter judge --record` → `npx zero-shelter history` |
 | A report meant for a human | `npx zero-shelter judge --format html --output report.html` |
 | Coding agent hook | `npx zero-shelter hook` |
+| Human text without ANSI color | `npx zero-shelter judge --no-color` |
 
 > For detailed usage and the exit code contract,
 > check the repository docs first.
@@ -86,7 +89,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 |---|---|
 | npm audit | SAST |
 | osv-scanner | Secret detection |
-| pnpm/npm 6/yarn v1 advisories input | Further scanner layers |
+| pnpm/npm 6 advisories input; yarn.lock through optional osv-scanner | Further scanner layers |
 | Dependency deduplication | Prompt intent rules |
 | Priority judgment | Dev environment checks |
 | baseline ratchet | Label-based accuracy measurement |
@@ -124,7 +127,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | 입력 | npm/pnpm audit 실행, `osv-scanner` 선택 실행, npm 6/pnpm advisories 형식 지원. yarn v1은 osv-scanner 경로 사용 |
 | 테스트 | 24개 파일, 211개 테스트 통과 |
 | CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
-| 패키지 | npm에 preview로 publish됨. GitHub Release + OIDC workflow로 배포 |
+| 패키지 | `0.0.6` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
 | benchmark | 외부 저장소 4개 캡처, 47~54% 보고량 감소. 정답 라벨은 아직 없음 |
 
 ## 기능이 완성되는 과정
@@ -145,13 +148,15 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | 검증 | #30 | 외부 benchmark와 라벨링 프로토콜 | 캡처 반영, 라벨 대기 |
 | Agent 연동 | #31 | `zero-shelter hook` context 주입 | main 반영 |
 | 기여 문서 | #24 | CONTRIBUTING·영문 문서 | main 반영 |
-| 패키징 | #34 | `bin`, `files`, `prepublishOnly` 정리 | 배포 준비 완료 |
+| 패키징 | #34 | `bin`, `files`, `prepublishOnly` 정리 | publish 완료 |
 | 한·영 문서 | #35 | README.ko와 README 주장 정정 | main 반영 |
+| 색상 제어 | #65~#66 | `FORCE_COLOR` 환경에서도 사람용 text를 끄는 `--no-color` | main 반영 |
 | CLI/설치 UX | #42~#44 | version, no-scan exit 2, Node 20 안내 | main 반영 |
 | Agent 배포 | #45 | Claude Code plugin과 5개 skill | main 반영 |
 | 출력·조치 안내 | #48~#52, #62~#63, #70 | 조치 명령, SARIF, HTML, history, 용어 설명 | main 반영 |
 | scanner·CI 보강 | #55~#60 | pnpm audit, 병합 보강, install QA, OIDC publish | main 반영 |
 | Agent 운영·거버넌스 | #67~#75, #38 | skill, AGENTS, 접근성, 기여 규칙 | main 반영 |
+| 번역·QA·주장 검증 | #76, #78~#83 | 문서 동기화, 실행 QA, 주장 검사, 번역 가능한 리포트, 0.0.6·Windows 보강 | main 반영 |
 
 ## 현재 main에서 사용할 수 있는 것
 
@@ -163,6 +168,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | 실행 이력 기록·조회 | `npx zero-shelter judge --record` → `npx zero-shelter history` |
 | 사람이 보는 리포트 | `npx zero-shelter judge --format html --output report.html` |
 | 코딩 에이전트 hook | `npx zero-shelter hook` |
+| 사람용 text 색상 끄기 | `npx zero-shelter judge --no-color` |
 
 > 상세 사용법과 exit code 계약은 저장소 문서를 먼저 확인하세요.
 
@@ -186,7 +192,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 |---|---|
 | npm audit | SAST |
 | osv-scanner | Secret 탐지 |
-| pnpm/npm 6/yarn v1 advisories 입력 | 추가 scanner 계층 |
+| pnpm/npm 6 advisories 입력; yarn.lock은 선택적 osv-scanner 경로 | 추가 scanner 계층 |
 | 의존성 중복 제거 | 프롬프트 intent rule |
 | 우선순위 판단 | 개발 환경 점검 |
 | baseline ratchet | 라벨 기반 정확도 측정 |

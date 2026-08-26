@@ -92,6 +92,18 @@ leaves only the regressions arriving after it.
 
 The job that uploads SARIF needs the `security-events: write` permission.
 
+## `FORCE_COLOR` makes captured text hard to read
+
+Use the explicit human-output opt-out:
+
+```bash
+FORCE_COLOR=1 npx zero-shelter judge --no-color
+```
+
+`--no-color` affects human-readable text only. JSON, SARIF, file output,
+findings, scores, and exit codes remain unchanged. `NO_COLOR` remains the
+environment-level opt-out.
+
 ## The hook prints nothing
 
 Either the only findings are ones already accepted in the baseline, or an error
@@ -191,6 +203,17 @@ baseline은 현재 backlog를 없애는 것이 아니라, 이후 새로 들어�
 | 점수 원인 확인 | `--explain` |
 
 SARIF 업로드 job에는 `security-events: write` permission이 필요합니다.
+
+## `FORCE_COLOR` 때문에 저장된 text가 읽기 어려운 경우
+
+사람이 읽는 출력만 끄는 명시적 옵션을 사용합니다.
+
+```bash
+FORCE_COLOR=1 npx zero-shelter judge --no-color
+```
+
+`--no-color`는 human-readable text에만 적용됩니다. JSON·SARIF·file output,
+Finding·점수·exit code는 바뀌지 않습니다. 환경 수준 opt-out은 `NO_COLOR`입니다.
 
 ## Hook이 아무것도 출력하지 않는 경우
 

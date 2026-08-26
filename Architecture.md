@@ -97,7 +97,7 @@ sequenceDiagram
 | Live scans | npm/pnpm audit, osv-scanner optional |
 | Saved input | `--input`, repeatable; the format is detected from the contents |
 | Older audit formats | pnpm/npm 6 `advisories`; yarn v1 goes through the osv-scanner path |
-| Output | text, JSON, `--explain`, SARIF, HTML |
+| Output | text, JSON, `--explain`, SARIF, HTML; human text supports `--no-color` |
 | History | `judge --record`, `history [--json] [--last <n>]` |
 | Agent | `UserPromptSubmit` context inside `hookSpecificOutput` |
 
@@ -235,7 +235,7 @@ sequenceDiagram
 | 입력 실행 | npm/pnpm audit, osv-scanner 선택 |
 | 저장된 입력 | `--input` 반복, 내용으로 형식 감지 |
 | 오래된 audit 형식 | pnpm/npm 6 `advisories`; yarn v1은 osv-scanner 경로 |
-| 출력 | text·JSON·`--explain`·SARIF·HTML |
+| 출력 | text·JSON·`--explain`·SARIF·HTML; human text는 `--no-color` 지원 |
 | 기록 | `judge --record`, `history [--json] [--last <n>]` |
 | Agent | `hookSpecificOutput`의 `UserPromptSubmit` context |
 

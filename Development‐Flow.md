@@ -26,13 +26,14 @@ flowchart LR
 | Contribution docs | #24 | CONTRIBUTING and the English docs | merged |
 | Packaging | #34 | package layout that `npm publish` accepts | merged |
 | KO/EN docs | #35 | README.ko, and the claims in README corrected | merged |
+| Color control | #65~#66 | explicit `--no-color` for human text under `FORCE_COLOR` | merged |
 | Install UX | #42~#44 | `version`, exit 2 when nothing was scanned, Node 20 error text | merged |
 | Agent distribution | #45 | Claude Code plugin and five skills | merged |
 | Fixes and output | #48~#52, #62~#63, #70 | fix commands, SARIF, HTML, history, glossary | merged |
 | scanner and release | #55~#60 | pnpm audit, sturdier merging, install QA, OIDC publish | merged |
 | Agent and operations | #67~#71 | fix/ci/baseline skills, AGENTS, workspace prompt | merged |
 | Quality and accessibility | #72~#75 | Korean copy, 0.0.5 release, contrast, truncation | merged |
-| Translation and claims | #76~#81 | product docs synced with the CLI, quality gates, checks for four claims, logical CSS so someone else can translate | merged |
+| Translation, QA and claims | #76, #78~#83 | product docs synced with the CLI, executable QA, claim checks, logical CSS, 0.0.6 release, Windows coverage | merged |
 | Contribution governance | #38 | contributor/Owner rules, issue and PR templates | merged |
 
 ## PRs
@@ -49,6 +50,7 @@ flowchart LR
 | #24 | contribution docs | development and review rules |
 | #34 | packaging | package layout that `npm publish` accepts |
 | #35 | KO/EN docs | README and the Korean guide brought up to date |
+| #65~#66 | color control | explicit `--no-color` under `FORCE_COLOR` |
 | #42~#44 | install UX | `version`, exit 2 when nothing was scanned, Node 20 support notice |
 | #45 | agent distribution | Claude Code plugin install path and five skills |
 | #48~#52 | fixes and output | commands to run, SARIF fixes, the `--top` contract |
@@ -56,7 +58,7 @@ flowchart LR
 | #62~#63 | user-facing report | HTML report and run history |
 | #67~#71 | agent and operations | fix/ci/baseline skills, AGENTS, workspace prompt |
 | #72~#75 | quality and accessibility | Korean copy, 0.0.5, contrast, truncation |
-| #76~#81 | translation and claims | docs match the CLI, executable quality gates, a report someone else can translate |
+| #76, #78~#83 | translation, QA and claims | docs match the CLI, executable quality gates, claim checks, 0.0.6 and Windows coverage |
 | #38 | contribution governance | contributor/Owner rules and issue/PR templates |
 
 ## Current state of main
@@ -118,13 +120,14 @@ flowchart LR
 | 기여 문서 | #24 | CONTRIBUTING·영문 문서 | merge 완료 |
 | 패키징 | #34 | npm publish 가능한 package 구조 | merge 완료 |
 | 한·영 문서 | #35 | README.ko와 README 주장 정정 | merge 완료 |
+| 색상 제어 | #65~#66 | `FORCE_COLOR` 환경의 사람용 text `--no-color` | merge 완료 |
 | 설치 UX | #42~#44 | version, no-scan exit 2, Node 20 오류 안내 | merge 완료 |
 | Agent 배포 | #45 | Claude Code plugin과 5개 skill | merge 완료 |
 | 조치·출력 | #48~#52, #62~#63, #70 | 조치 명령, SARIF, HTML, history, 용어 설명 | merge 완료 |
 | scanner·release | #55~#60 | pnpm audit, 병합 보강, install QA, OIDC publish | merge 완료 |
 | Agent·운영 | #67~#71 | fix/ci/baseline skill, AGENTS, workspace prompt | merge 완료 |
 | 품질·접근성 | #72~#75 | 한국어 문장, release 0.0.5, contrast, truncation | merge 완료 |
-| 번역·주장 검증 | #76~#81 | 문서와 CLI 동기화, 품질 게이트, 주장 4건 검사, 논리 CSS로 번역 준비 | merge 완료 |
+| 번역·QA·주장 검증 | #76, #78~#83 | 문서와 CLI 동기화, 실행 QA, 주장 검사, 논리 CSS, 0.0.6·Windows 보강 | merge 완료 |
 | 기여 거버넌스 | #38 | contributor/Owner 규칙, Issue·PR template | merge 완료 |
 
 ## PR 목록
@@ -141,6 +144,7 @@ flowchart LR
 | #24 | 기여 문서 | 개발·리뷰 규칙 확인 |
 | #34 | 패키징 | npm publish 가능한 package 구조 |
 | #35 | 한·영 문서 | README와 한국어 안내 최신화 |
+| #65~#66 | 색상 제어 | `FORCE_COLOR` 환경의 사람용 text `--no-color` |
 | #42~#44 | 설치 UX | version, no-scan exit 2, Node 20 지원 안내 |
 | #45 | Agent 배포 | Claude Code plugin 설치 경로와 5개 skill |
 | #48~#52 | 조치·출력 | 실행 명령, SARIF 조치, `--top` 계약 |
@@ -148,7 +152,7 @@ flowchart LR
 | #62~#63 | 사용자 리포트 | HTML report와 실행 history |
 | #67~#71 | Agent·운영 | fix/ci/baseline skill, AGENTS, workspace prompt |
 | #72~#75 | 품질·접근성 | 한국어 문장, 0.0.5, contrast, truncation |
-| #76~#81 | 번역·주장 검증 | 문서와 CLI 일치, 실행되는 품질 게이트, 남이 번역할 수 있는 리포트 |
+| #76, #78~#83 | 번역·QA·주장 검증 | 문서와 CLI 일치, 실행 QA, 주장 검사, 0.0.6·Windows 보강 |
 | #38 | 기여 거버넌스 | contributor/Owner 규칙과 Issue·PR template |
 
 ## 현재 main의 실행 기준
