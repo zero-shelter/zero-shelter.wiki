@@ -1,10 +1,111 @@
 # Zero Shelter
 
+A local security tool that takes the pile of warnings a dependency scanner
+produces and picks out the ones worth fixing now. The same verdict can be handed
+to a coding agent through the Agent Hook, so a session starts already knowing it.
+
+> The repository docs are the source of truth for behaviour, commands and
+> architecture. This wiki keeps the schedule, the PR flow and the decision record.
+
+| Principle | What it means |
+|---|---|
+| Local-first | Analysis results are not sent anywhere |
+| Deterministic | The same input always produces the same output |
+| No LLM at runtime | No LLM is used while the tool runs |
+| No network calls of our own | We add no network traffic or telemetry of our own. What the scanner does is a separate matter |
+| Noise reduction | A long list of warnings becomes a short ordered one |
+
+## Current state
+
+| Area | State |
+|---|---|
+| `main` | judge, baseline, SARIF, HTML, history, agent hook, Claude Code plugin |
+| Input | runs npm/pnpm audit, runs `osv-scanner` optionally, reads npm 6 and pnpm advisories formats. yarn v1 goes through the osv-scanner path |
+| Tests | 24 files, 211 tests passing |
+| CI | tests on Ubuntu/macOS/Windows, package install QA, a run against this repository itself, third-party doc freshness check |
+| Package | published to npm as a preview. Shipped via GitHub Release + OIDC workflow |
+| benchmark | 4 external repositories captured, 47–54% less reported. No ground-truth labels yet |
+
+## How the pieces came together
+
+```text
+scanner output → normalize → merge vulnerabilities → rank → baseline
+    ├→ Text / JSON / SARIF / HTML
+    ├→ run history (JSONL)
+    └→ Agent Hook context
+```
+
+| Stage | PRs | What it added | State |
+|---|---|---|---|
+| Input | #23 | npm audit output converted to a common Finding | in main |
+| Judgment core | #26, #33 | merge, ranking, baseline, judge CLI | in main |
+| CI coverage | #28 | SARIF, pnpm input, scan tests | in main |
+| Structure docs | #27 | layer and execution sequence documents | in main |
+| Validation | #30 | external benchmark and labelling protocol | captures landed, labels pending |
+| Agent integration | #31 | `zero-shelter hook` context injection | in main |
+| Contribution docs | #24 | CONTRIBUTING, English documentation | in main |
+| Packaging | #34 | `bin`, `files`, `prepublishOnly` cleanup | ready to publish |
+| Korean/English docs | #35 | README.ko, corrections to the claims in README | in main |
+| CLI and install UX | #42~#44 | version, exit 2 when nothing was scanned, Node 20 notice | in main |
+| Agent distribution | #45 | Claude Code plugin and 5 skills | in main |
+| Output and remediation | #48~#52, #62~#63, #70 | fix commands, SARIF, HTML, history, glossary | in main |
+| scanner and CI hardening | #55~#60 | pnpm audit, better merging, install QA, OIDC publish | in main |
+| Agent operations and governance | #67~#75, #38 | skills, AGENTS, accessibility, contribution rules | in main |
+
+## What you can use on main today
+
+| Situation | How |
+|---|---|
+| Developer who cloned the repository | `npm ci && npm run build && npm run judge` |
+| npm package user | `npx zero-shelter judge` or `npm i -D zero-shelter` |
+| Checking the installed version | `npx zero-shelter --version` or `npx zero-shelter version` |
+| Recording and reading run history | `npx zero-shelter judge --record` → `npx zero-shelter history` |
+| A report meant for a human | `npx zero-shelter judge --format html --output report.html` |
+| Coding agent hook | `npx zero-shelter hook` |
+
+> For detailed usage and the exit code contract,
+> check the repository docs first.
+
+## Detailed pages
+
+- [[Development‐Flow]] — development schedule and the flow of merged PRs
+- [[User‐Journey]] — install, first run, baseline, CI, hook
+- [[Architecture]] — layers and execution sequence
+- [[Agent-Hook]] — coding agent context integration
+- [[Benchmark]] — external repository measurements and labelling
+- [[Contributing]] — development environment and review rules
+- [[Troubleshooting]] — runtime errors and how to resolve them
+- [[Release]] — packaging and release checklist
+- [[Quality-Gates]] — public quality bar and the release gates
+- [[QA-Cases]] — reusable QA check list
+- [[QA-Reports]] — public check summaries by date
+
+## Current v1 scope
+
+| Included | Later |
+|---|---|
+| npm audit | SAST |
+| osv-scanner | Secret detection |
+| pnpm/npm 6/yarn v1 advisories input | Further scanner layers |
+| Dependency deduplication | Prompt intent rules |
+| Priority judgment | Dev environment checks |
+| baseline ratchet | Label-based accuracy measurement |
+| text/JSON/SARIF/HTML output | — |
+| baseline ratchet and run history | — |
+| Agent Hook context | prompt intent detection, prompt rewriting |
+
+> Not every PR adds a user-facing feature directly. Some of them are internal
+> groundwork, docs, tests, benchmarks or packaging.
+
+<details>
+<summary>한국어</summary>
+
+# Zero Shelter
+
 의존성 스캐너가 쏟아내는 수많은 보안 경고에서
 **지금 고칠 항목만 골라주는 로컬 보안 도구**입니다.
 코딩 에이전트가 그 판정을 알고 시작하도록 Agent Hook으로 context에 전달할 수 있습니다.
 
-> 아래 내용은 2026-08-24 기준 `main`을 반영합니다.
 > 제품의 동작·명령어·아키텍처 정본은 저장소 문서이며, 이 Wiki는 일정·PR 흐름·결정 기록을 중심으로 유지합니다.
 
 | 원칙 | 설명 |
@@ -21,9 +122,9 @@
 |---|---|
 | `main` | judge·baseline·SARIF·HTML·history·agent hook·Claude Code plugin 포함 |
 | 입력 | npm/pnpm audit 실행, `osv-scanner` 선택 실행, npm 6/pnpm advisories 형식 지원. yarn v1은 osv-scanner 경로 사용 |
-| 테스트 | 21개 파일, 197개 테스트 통과 |
+| 테스트 | 24개 파일, 211개 테스트 통과 |
 | CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
-| 패키지 | `0.0.5` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
+| 패키지 | npm에 preview로 publish됨. GitHub Release + OIDC workflow로 배포 |
 | benchmark | 외부 저장소 4개 캡처, 47~54% 보고량 감소. 정답 라벨은 아직 없음 |
 
 ## 기능이 완성되는 과정
@@ -63,7 +164,7 @@
 | 사람이 보는 리포트 | `npx zero-shelter judge --format html --output report.html` |
 | 코딩 에이전트 hook | `npx zero-shelter hook` |
 
-> 현재 npm latest는 `0.0.5`입니다. 저장소 문서의 상세 사용법과 exit code 계약을 우선 확인하세요.
+> 상세 사용법과 exit code 계약은 저장소 문서를 먼저 확인하세요.
 
 ## 상세 문서
 
@@ -93,4 +194,6 @@
 | baseline ratchet·실행 history | — |
 | Agent Hook context | prompt intent detection·prompt 재작성 |
 
-> 모든 PR이 사용자 기능을 직접 추가하는 것은 아닙니다. 일부 PR은 내부 기반, 문서, 테스트, benchmark, 패키징을 추가합니다.
+> 모든 PR이 사용자 기능을 직접 추가하지는 않습니다. 일부는 내부 기반이나 문서, 테스트, benchmark, 패키징 작업입니다.
+
+</details>

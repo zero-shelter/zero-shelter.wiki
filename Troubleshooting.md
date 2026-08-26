@@ -1,8 +1,114 @@
 # Troubleshooting
 
+## `npx zero-shelter judge` returns 404
+
+`zero-shelter` is published to the npm registry. If you get a 404, check the
+package name, your registry configuration and network access first.
+
+From a source checkout:
+
+```bash
+npm ci
+npm run build
+npm run judge
+```
+
+To check the published package:
+
+```bash
+npx --yes zero-shelter@latest judge
+npx --yes zero-shelter@latest --version
+```
+
+## `cannot judge …: no scanner produced a report`
+
+There was no lockfile, or no scanner produced any result at all. That is not a
+clean result, so the exit code is `2`.
+
+```bash
+npm i --package-lock-only
+npx zero-shelter judge
+```
+
+Only a run that actually scanned and found no findings prints
+`nothing new to fix` and exits `0`.
+
+## `zero-shelter needs Node 20 or later`
+
+The package currently requires Node.js 20 or newer.
+
+```bash
+node --version
+```
+
+Upgrade Node and run it again. This check runs before any scanner starts, and
+it ends with exit code `2`.
+
+## `osv-scanner skipped`
+
+`osv-scanner` is an optional scanner. If it is not on PATH, the run continues
+with the npm audit results alone.
+
+| Situation | What it means |
+|---|---|
+| `not on PATH` | osv-scanner is not installed |
+| npm audit produced results | the npm source is judged normally |
+| duplicates across the two sources need removing | installing osv-scanner is worth it |
+
+## npm audit exits non-zero
+
+npm audit exits non-zero when it finds vulnerabilities. zero-shelter reads that
+stdout and converts it into findings, so it does not treat the scanner itself
+as failed just because vulnerabilities exist.
+
+## What `nothing new to fix` means
+
+Every current finding is already accepted in `.zero-shelter/baseline.json`, so
+there is nothing new to fix.
+
+```bash
+npm run judge -- --update-baseline
+npm run judge
+```
+
+The baseline is not a way to clear the existing backlog. It is a ratchet that
+leaves only the regressions arriving after it.
+
+## baseline errors
+
+- A missing file is treated as a first run.
+- Corrupt JSON is reported as an error rather than hidden.
+- Use `--baseline <file>` to change the baseline path.
+
+## Output format problems
+
+| Goal | Option |
+|---|---|
+| terminal | default text |
+| programs and agents | `--format json` or `--json` |
+| GitHub Security tab | `--format sarif --output zero-shelter.sarif` |
+| browser report | `--format html --lang ko --output report.html` |
+| finding out why a score is what it is | `--explain` |
+
+The job that uploads SARIF needs the `security-events: write` permission.
+
+## The hook prints nothing
+
+Either the only findings are ones already accepted in the baseline, or an error
+was swallowed quietly. The hook is designed never to block a prompt and to
+always exit `0`. [[Agent-Hook]] covers the behaviour in detail.
+
+If you need the change between runs, run `judge --record` first and then use
+`zero-shelter history`. History is not recorded automatically.
+
+<details>
+<summary>한국어</summary>
+
+# Troubleshooting
+
 ## `npx zero-shelter judge`가 404인 경우
 
-현재 `zero-shelter@0.0.5`는 npm registry에 publish되어 있습니다. 404가 발생하면
+`zero-shelter`는 npm registry에 publish되어 있습니다. 404가 발생하면
 package 이름·registry 설정·네트워크를 먼저 확인합니다.
 
 소스 저장소에서는 다음을 사용합니다.
@@ -13,7 +119,7 @@ npm run build
 npm run judge
 ```
 
-npm package를 확인하려면 다음을 사용합니다.
+npm package 쪽을 확인할 때는 이렇게 실행합니다.
 
 ```bash
 npx --yes zero-shelter@latest judge
@@ -88,7 +194,9 @@ SARIF 업로드 job에는 `security-events: write` permission이 필요합니다
 
 ## Hook이 아무것도 출력하지 않는 경우
 
-baseline에 승인된 Finding만 있거나, 오류를 조용히 삼킨 경우입니다. hook은 prompt를 막지 않고 항상 exit code `0`으로 끝나는 설계입니다. 상세 동작은 [[Agent-Hook]]을 참고합니다.
+baseline에 승인된 Finding만 있거나 오류를 조용히 삼킨 경우입니다. hook은 prompt를 막지 않고 항상 exit code `0`으로 끝나는 설계입니다. 상세 동작은 [[Agent-Hook]]을 참고합니다.
 
 실행 사이의 변화가 필요하면 `judge --record`를 먼저 실행한 뒤
 `zero-shelter history`를 사용합니다. history는 자동으로 기록되지 않습니다.
+
+</details>

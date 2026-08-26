@@ -1,5 +1,56 @@
 # Benchmark
 
+## What is measured today
+
+We pinned four repositories we did not write ourselves to specific commits and froze the scanner captures.
+
+| Repository | raw reports | after judge | reduction | cross-source joins |
+|---|---:|---:|---:|---:|
+| juice-shop | 155 | 82 | 47% | 73 |
+| NodeGoat | 360 | 173 | 52% | 187 |
+| dvna | 106 | 51 | 52% | 55 |
+| hackathon-starter | 24 | 11 | 54% | 13 |
+
+| Item | Value |
+|---|---|
+| capture date | 2026-08-07 |
+| npm | 11.4.2 |
+| osv-scanner | 2.5.0 |
+| claim as of today | fewer reports, not better accuracy |
+| ground truth | none yet |
+
+## Reproducing
+
+```bash
+npm ci
+npm run build
+node bench/evaluate.mjs
+```
+
+This only reads the frozen `bench/captures/`, so reproducing it needs neither network access nor an installed scanner.
+
+## What these numbers say
+
+- Where two sources report the same advisory under different GHSA, CVE or OSV names, that overlap can be folded together.
+- Cutting raw reports by 47–54% means there is less to read before you decide anything.
+- It does not mean the findings that survive are more accurate.
+
+> The honest claim we can make in public stops at **shows you less**. Claiming **shows you the right things** would take independent ground-truth labels.
+
+## Labelling protocol
+
+1. Two labellers each copy the template and record `real`, `noise`, `dup` independently.
+2. Labelling is done against the raw sources, without seeing what judge merged and ranked.
+3. Both results get committed, then disagreements are settled in a discussion that stays on the record.
+4. The final file is kept together with Cohen's κ.
+
+The ranking code was written before the labels existed. Once labels exist, changing a weight means recording the label that justified the change.
+
+<details>
+<summary>한국어</summary>
+
+# Benchmark
+
 ## 현재 측정값
 
 도구가 직접 작성하지 않은 외부 저장소 4개를 특정 commit에 고정하고 scanner capture를 동결했습니다.
@@ -45,3 +96,5 @@ node bench/evaluate.mjs
 4. 최종 파일과 Cohen's κ를 함께 보관합니다.
 
 랭킹 코드는 라벨보다 먼저 만들어졌습니다. 라벨이 생긴 뒤 weight를 바꿀 때는 근거가 된 라벨을 함께 기록해야 합니다.
+
+</details>

@@ -1,5 +1,72 @@
 # Agent Hook
 
+`zero-shelter hook` passes the current project's unresolved dependency findings
+into a coding agent's context.
+
+## Running it
+
+```bash
+echo '{"cwd":"/path/to/project"}' | npx zero-shelter hook
+
+# the path can also be given explicitly instead of a payload
+npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.json
+```
+
+The project it inspects comes from `cwd` in the input JSON. If there is no `cwd`,
+or the input is not JSON, it uses the hook process's current directory. `--cwd`
+and `--baseline` are explicit settings and take precedence over the input
+payload.
+
+## Claude Code configuration
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "npx zero-shelter hook" }] }
+    ]
+  }
+}
+```
+
+## Output
+
+| Situation | Behaviour |
+|---|---|
+| Unresolved findings exist | Passes up to 5 of the highest-priority ones, along with any fix command that is available, as `hookSpecificOutput` |
+| All approved in the baseline | Prints nothing |
+| No scanner, baseline error, payload error | Exits quietly |
+| Every execution path | exit code `0` |
+
+Example context:
+
+```text
+zero-shelter: this project has 9 unaddressed dependency finding(s). Highest priority first:
+- critical minimist (GHSA-XXXX, fixed in 1.2.8)
+Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
+```
+
+## What it deliberately does not do
+
+| Not done | Why |
+|---|---|
+| Block a prompt | A dependency judge does not decide whether a user's question is allowed |
+| Rewrite a prompt | The hook adds context, it does not change the prompt |
+| Propagate hook failures | A development session should not stop because of security output |
+| Judge risky intent in natural language | The current v1 scope is dependency judgment |
+
+> The hook is a supporting piece that tells the agent what the security verdict
+> was. SAST, secret scanning and prompt intent detection are out of scope for now.
+
+The hook does not read prompt content or judge how risky it is. It only adds the
+verdict to `UserPromptSubmit` as context, and it cannot block or rewrite the
+prompt the user typed.
+
+<details>
+<summary>한국어</summary>
+
+# Agent Hook
+
 `zero-shelter hook`은 현재 프로젝트의 미해결 dependency Finding을 코딩 에이전트의 context에 전달합니다.
 
 ## 실행
@@ -12,8 +79,8 @@ npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.j
 ```
 
 입력 JSON의 `cwd`를 기준으로 프로젝트를 검사합니다. `cwd`가 없거나 JSON이
-아니면 hook 프로세스의 현재 디렉터리를 사용합니다. `--cwd`와 `--baseline`은
-입력 payload보다 우선하는 명시적 설정입니다.
+아니면 hook 프로세스의 현재 디렉터리를 사용합니다. `--cwd`와 `--baseline`을
+주면 입력 payload보다 이 값을 먼저 씁니다.
 
 ## Claude Code 설정
 
@@ -58,3 +125,5 @@ Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --
 Hook은 prompt 내용을 읽거나 위험도를 판정하지 않습니다. `UserPromptSubmit`에
 판정 결과를 context로 추가할 뿐이며, 사용자가 입력한 prompt를 차단하거나
 재작성할 수 없습니다.
+
+</details>

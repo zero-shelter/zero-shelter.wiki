@@ -1,6 +1,98 @@
-# 개발 일정과 PR 흐름
+# Development flow
 
-> 2026-08-24 기준 관련 PR은 모두 merge되어 `main`에 반영되어 있습니다.
+> Every PR listed below is merged into `main`.
+
+## How the work landed
+
+```mermaid
+flowchart LR
+    A[base main] --> B[#23<br/>input layer]
+    B --> C[#26·#33<br/>judge pipeline]
+    C --> D[#28<br/>SARIF, pnpm, scan tests]
+    D --> E[#30<br/>external benchmark]
+    C --> F[#31<br/>agent hook]
+    C --> G[#34<br/>publishable package]
+    A --> H[#24·#27·#35<br/>docs and contribution guide]
+```
+
+| Stage | PRs | What landed | State |
+|---|---|---|---|
+| Input | #23 | npm audit output turned into a common Finding | merged |
+| Judging | #26, #33 | ingest → merge → rank → baseline → output | merged |
+| CI coverage | #28 | SARIF, pnpm input, scan tests | merged |
+| Architecture | #27 | layer and sequence diagrams | merged |
+| Measurement | #30 | four external repositories captured and measured | merged |
+| Agent integration | #31 | judge results handed to the agent as context | merged |
+| Contribution docs | #24 | CONTRIBUTING and the English docs | merged |
+| Packaging | #34 | package layout that `npm publish` accepts | merged |
+| KO/EN docs | #35 | README.ko, and the claims in README corrected | merged |
+| Install UX | #42~#44 | `version`, exit 2 when nothing was scanned, Node 20 error text | merged |
+| Agent distribution | #45 | Claude Code plugin and five skills | merged |
+| Fixes and output | #48~#52, #62~#63, #70 | fix commands, SARIF, HTML, history, glossary | merged |
+| scanner and release | #55~#60 | pnpm audit, sturdier merging, install QA, OIDC publish | merged |
+| Agent and operations | #67~#71 | fix/ci/baseline skills, AGENTS, workspace prompt | merged |
+| Quality and accessibility | #72~#75 | Korean copy, 0.0.5 release, contrast, truncation | merged |
+| Translation and claims | #76~#81 | product docs synced with the CLI, quality gates, checks for four claims, logical CSS so someone else can translate | merged |
+| Contribution governance | #38 | contributor/Owner rules, issue and PR templates | merged |
+
+## PRs
+
+| PR | Area | What it means for a user |
+|---:|---|---|
+| #23 | npm audit ingest | scanner output converted into the product's own shape |
+| #26 | judge pipeline | real vulnerabilities get judged |
+| #33 | v1 pipeline promoted to main | the core is usable from main |
+| #27 | architecture doc | where the layers are and where to extend |
+| #28 | coverage | SARIF, pnpm input, scan tests |
+| #30 | benchmark | reduction measured on external repositories |
+| #31 | agent hook | unresolved Findings handed to a coding agent |
+| #24 | contribution docs | development and review rules |
+| #34 | packaging | package layout that `npm publish` accepts |
+| #35 | KO/EN docs | README and the Korean guide brought up to date |
+| #42~#44 | install UX | `version`, exit 2 when nothing was scanned, Node 20 support notice |
+| #45 | agent distribution | Claude Code plugin install path and five skills |
+| #48~#52 | fixes and output | commands to run, SARIF fixes, the `--top` contract |
+| #55~#60 | scanner and release | pnpm audit, install QA, OIDC publish |
+| #62~#63 | user-facing report | HTML report and run history |
+| #67~#71 | agent and operations | fix/ci/baseline skills, AGENTS, workspace prompt |
+| #72~#75 | quality and accessibility | Korean copy, 0.0.5, contrast, truncation |
+| #76~#81 | translation and claims | docs match the CLI, executable quality gates, a report someone else can translate |
+| #38 | contribution governance | contributor/Owner rules and issue/PR templates |
+
+## Current state of main
+
+```bash
+npm ci
+npm run build
+npm test
+npm run typecheck
+npm run judge
+npm run qa
+```
+
+| Check | Last result |
+|---|---|
+| tests | 24 files, 211 passing |
+| typecheck | pass |
+| build | pass |
+| package QA | 14/14 tarball install checks on Linux and Windows |
+| npm registry | `zero-shelter` published, latest on the registry |
+| release | GitHub Release plus npm OIDC publish |
+
+## Still open
+
+| Work | Why |
+|---|---|
+| Label benchmark ground truth | Needed to tell reduction and accuracy apart |
+| Repeat the registry smoke test | `npx --yes zero-shelter@latest` after every release |
+| Node version matrix | CI is built around an OS matrix today, so the difference between Node 20 and 22 is untested |
+
+<details>
+<summary>한국어</summary>
+
+# 개발 진행과 PR 흐름
+
+> 아래 PR은 모두 merge되어 `main`에 반영되어 있습니다.
 
 ## 개발 흐름
 
@@ -32,6 +124,7 @@ flowchart LR
 | scanner·release | #55~#60 | pnpm audit, 병합 보강, install QA, OIDC publish | merge 완료 |
 | Agent·운영 | #67~#71 | fix/ci/baseline skill, AGENTS, workspace prompt | merge 완료 |
 | 품질·접근성 | #72~#75 | 한국어 문장, release 0.0.5, contrast, truncation | merge 완료 |
+| 번역·주장 검증 | #76~#81 | 문서와 CLI 동기화, 품질 게이트, 주장 4건 검사, 논리 CSS로 번역 준비 | merge 완료 |
 | 기여 거버넌스 | #38 | contributor/Owner 규칙, Issue·PR template | merge 완료 |
 
 ## PR 목록
@@ -55,6 +148,7 @@ flowchart LR
 | #62~#63 | 사용자 리포트 | HTML report와 실행 history |
 | #67~#71 | Agent·운영 | fix/ci/baseline skill, AGENTS, workspace prompt |
 | #72~#75 | 품질·접근성 | 한국어 문장, 0.0.5, contrast, truncation |
+| #76~#81 | 번역·주장 검증 | 문서와 CLI 일치, 실행되는 품질 게이트, 남이 번역할 수 있는 리포트 |
 | #38 | 기여 거버넌스 | contributor/Owner 규칙과 Issue·PR template |
 
 ## 현재 main의 실행 기준
@@ -70,25 +164,12 @@ npm run qa
 
 | 확인 항목 | 최신 확인 결과 |
 |---|---|
-| 테스트 | 21개 파일, 197개 통과 |
+| 테스트 | 24개 파일, 211개 통과 |
 | typecheck | 통과 |
 | build | 통과 |
 | package QA | Linux·Windows tarball 설치 QA 14/14 |
-| npm registry | `zero-shelter@0.0.5` latest |
+| npm registry | `zero-shelter` publish 완료, registry의 latest |
 | release | GitHub Release + npm OIDC publish |
-
-## 출품 일정
-
-| 일정 | 목표 | 상태 판단 기준 |
-|---|---|---|
-| 8/20 | 판정 코어와 시연 흐름 확정 | 현재 main에 judge·hook 포함 |
-| 8/26 | 결과보고서 작성 및 제출 준비 | benchmark 수치와 한계 명시 |
-| 8/27 | 결과보고서 마감 | 라벨링 계획과 release 상태 구분 |
-| 8/27 ~ 9/3 | 저장소와 제품 기능 보강 | 라벨·registry smoke test·문서 최신화 |
-| 9/18 ~ 10/9 | 1차 합격팀 멘토링 | 멘토링 및 제품 보강 |
-| 10/12 ~ 10/28 | 기능 테스트 | OS별 CI와 사용자 흐름 확인 |
-| 11/4 | 발표 | 감소량과 정확도 주장을 분리 |
-| 12/4 | 시상식 | — |
 
 ## 아직 남은 제품 작업
 
@@ -97,3 +178,5 @@ npm run qa
 | benchmark ground truth 라벨링 | 감소량과 정확도를 구분하려면 필요 |
 | registry smoke test 반복 | 각 release 후 `npx --yes zero-shelter@latest` 검증 |
 | Node version matrix | 현재 CI는 OS matrix 중심이므로 Node 20/22 차이 확인 필요 |
+
+</details>

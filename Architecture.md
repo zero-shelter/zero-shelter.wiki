@@ -1,3 +1,141 @@
+# Architecture
+
+## Overall structure
+
+```mermaid
+flowchart LR
+    U[User or CI] --> E[Entry<br/>bin.ts · cli.ts]
+    E --> A[Acquisition<br/>scan.ts]
+    A --> I[Ingest<br/>npm audit · osv-scanner]
+    I --> V[Vocabulary<br/>finding · normalize · fingerprint]
+    V --> J[Judgment<br/>merge · triage · baseline]
+    J --> R[Report<br/>text · JSON · explain]
+    J --> S[SARIF<br/>sarif.ts]
+    J --> Ht[HTML<br/>html.ts · en/ko]
+    J --> Hs[History<br/>history.ts · JSONL]
+    J --> H[Agent Context<br/>hook.ts]
+    R --> U
+    S --> U
+    Ht --> U
+    Hs --> U
+    H --> U
+```
+
+## What each layer does
+
+| Layer | Main files | Role | External I/O |
+|---|---|---|---|
+| Entry | `bin.ts`, `cli.ts` | command, argv, exit code, file reads and writes | yes |
+| Acquisition | `scan.ts` | runs npm audit and osv-scanner as subprocesses | yes |
+| Ingest | `ingest/npm-audit.ts`, `ingest/osv.ts` | turns each scanner's JSON into `ScaFinding` | no |
+| Vocabulary | `finding.ts`, `normalize.ts`, `fingerprint.ts` | the shared contract for aliases, normalization and identity | no |
+| Judgment | `merge.ts`, `triage.ts`, `baseline.ts`, `judge.ts` | merge, score, apply the baseline | no |
+| Presentation | `report.ts`, `sarif.ts`, `html.ts`, `actions.ts`, `messages.ts` | text, JSON, explain, SARIF, HTML, action prompts | no |
+| Run history | `history.ts`, `cli.ts` | records and compares only the runs you ask for, in `.zero-shelter/history.jsonl` | the file itself is Entry's job |
+| Agent integration | `hook.ts` | turns the verdict and its action commands into `UserPromptSubmit` context | no |
+| Package/plugin | `package.json`, `skills/`, `.claude-plugin/` | publishing the CLI and the agent presentation skill | release workflow |
+
+## Run sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User or agent
+    participant C as cli.ts
+    participant B as baseline.ts
+    participant S as scan.ts
+    participant I as ingest/*
+    participant J as judge.ts
+    participant M as merge.ts
+    participant T as triage.ts
+    participant R as report/sarif/html/hook
+
+    U->>C: run judge or hook
+    C->>B: read baseline
+    Note over B: missing is a normal first run<br/>a corrupt file is an error
+    C->>S: collect({ cwd })
+    S->>S: npm/pnpm audit --json
+    S->>S: osv-scanner (when on PATH)
+    S->>I: hand over scanner JSON
+    I-->>S: ScaFinding[]
+    S-->>C: findings + skipped notes
+    C->>J: judge(findings, baseline)
+    J->>M: merge on alias
+    M-->>J: MergedFinding[]
+    J->>T: integer scoring
+    T-->>J: RankedFinding[]
+    J->>B: apply baseline
+    B-->>J: separate new from accepted
+    J-->>C: JudgeResult
+    alt judge
+        C->>R: render text/JSON/SARIF/HTML
+        opt --record
+            C->>C: write history JSONL
+        end
+        R-->>U: output, exit 1 if anything is new
+    else hook
+        C->>R: render agent context
+        R-->>U: JSON context, or a quiet exit 0
+    end
+```
+
+## How the data changes shape
+
+| Type | Created in | What it is |
+|---|---|---|
+| raw JSON string | `scan.ts` | the text the scanner printed |
+| `ScaFinding` | `ingest/*` | one advisory plus where it came from |
+| `MergedFinding` | `merge.ts` | findings that share an alias, folded together |
+| `RankedFinding` | `triage.ts` | a finding carrying its score and the reasoning behind it |
+| `JudgeResult` | `judge.ts` | everything a report needs |
+| `Change` | `history.ts` | what moved between two recorded runs |
+
+## Supported input and output
+
+| Area | What is supported |
+|---|---|
+| Live scans | npm/pnpm audit, osv-scanner optional |
+| Saved input | `--input`, repeatable; the format is detected from the contents |
+| Older audit formats | pnpm/npm 6 `advisories`; yarn v1 goes through the osv-scanner path |
+| Output | text, JSON, `--explain`, SARIF, HTML |
+| History | `judge --record`, `history [--json] [--last <n>]` |
+| Agent | `UserPromptSubmit` context inside `hookSpecificOutput` |
+
+## Design principles
+
+| Principle | What it means |
+|---|---|
+| One-way data flow | a result never travels back to an earlier layer |
+| Judgment is a pure function | no clock, no randomness, no network |
+| Integer scores only | the ranking cannot differ between operating systems |
+| Every identity is normalized | one vulnerability does not split into several fingerprints |
+| Input separate from judgment | adding a scanner barely touches the judgment code |
+| Output formats separate | one `JudgeResult` becomes text, JSON, SARIF, HTML or hook context |
+| The hook neither blocks nor fails | a dev session should not stop because of security output |
+
+## Where v1 currently stops
+
+```text
+npm audit + osv-scanner
+    ↓
+ScaFinding → alias merge → integer ranking
+    ↓
+baseline ratchet
+    ├→ text / JSON / SARIF / HTML
+    ├→ history JSONL
+    └→ agent context hook
+```
+
+| Later extension | Why |
+|---|---|
+| Secret detection | gitleaks and trufflehog look at the same ground, so their output is worth merging |
+| SAST SARIF input | the goal is one sorted list, not more duplicate merging |
+| prompt intent rule | a separate judgment that sits outside what the hook does today |
+| Accuracy labelling | ground truth for the benchmark, and a check on false merges |
+
+<details>
+<summary>한국어</summary>
+
 # 전체 아키텍처
 
 ## 전체 구조
@@ -101,15 +239,15 @@ sequenceDiagram
 | 기록 | `judge --record`, `history [--json] [--last <n>]` |
 | Agent | `hookSpecificOutput`의 `UserPromptSubmit` context |
 
-## 핵심 설계 원칙
+## 설계 원칙
 
 | 원칙 | 의미 |
 |---|---|
 | 단방향 데이터 흐름 | 결과가 이전 레이어로 되돌아가지 않음 |
 | Judgment는 순수 함수 | 시간·랜덤·네트워크에 의존하지 않음 |
 | 정수 점수만 사용 | OS별 순위 차이를 방지 |
-| 모든 identity는 정규화 | 같은 취약점의 지문 분산 방지 |
-| 입력과 판정 분리 | scanner 추가 시 판정 로직 변경 최소화 |
+| 모든 identity는 정규화 | 같은 취약점이 여러 지문으로 갈라지지 않음 |
+| 입력과 판정 분리 | scanner를 추가해도 판정 로직은 거의 손대지 않음 |
 | 출력 형식 분리 | 같은 `JudgeResult`를 text·JSON·SARIF·HTML·hook으로 표현 |
 | hook은 비차단·비실패 | 개발 세션을 보안 출력 때문에 중단하지 않음 |
 
@@ -132,3 +270,5 @@ baseline ratchet
 | SAST SARIF 입력 | 중복 병합보다 하나의 정렬된 목록으로 확장 |
 | prompt intent rule | 현재 hook 범위를 넘는 별도 판단 |
 | 정확도 라벨링 | benchmark의 정답과 false merge 검증 |
+
+</details>

@@ -1,6 +1,179 @@
+# User Journey
+
+> The package is published on the npm registry; `npm view zero-shelter version`
+> gives the current one.
+
+## The whole flow
+
+```mermaid
+flowchart TD
+    A[Node.js 20 or later] --> B{how you use it}
+    B -->|npm package| C[npx zero-shelter judge]
+    B -->|repository| D[git clone · npm ci · build]
+    D --> E[npm run judge]
+    C --> F[merge and rank findings]
+    E --> F
+    F --> G{already in the baseline?}
+    G -->|new| H[fix it and exit 1]
+    G -->|existing| I[drop from the results]
+    H --> J[update the baseline or check CI]
+    I --> J
+    J --> K[extend with record · HTML · hook · CI]
+```
+
+## Ways to install and run
+
+| Situation | How | Status |
+|---|---|---|
+| use the npm package directly | `npx zero-shelter judge` | available now |
+| install as a project devDependency | `npm install --save-dev zero-shelter` | available now |
+| run straight from the repository | `npm ci && npm run build && npm run judge` | for development and contributions |
+| run the built source directly | `node dist/bin.js judge` | after a build |
+| check packaging before publishing | `npm pack --dry-run` | release check |
+
+## First run
+
+```bash
+npm ci
+npm run build
+npm run judge
+```
+
+| Step | What happens |
+|---|---|
+| 1 | `npm audit` on an npm project, `pnpm audit` on a pnpm project |
+| 2 | `osv-scanner` runs too if it is on PATH; yarn.lock is read through this path |
+| 3 | scanner results are converted into common findings |
+| 4 | findings are merged on shared advisory aliases |
+| 5 | priority is computed with integer scores |
+| 6 | output in whichever of `text`, `json`, `sarif`, `html` you chose |
+| 7 | exit code `1` if there are new findings |
+
+If there is no lockfile, or no scanner produced a result, you get a
+`nothing was scanned` error and exit code `2`. Keeping that separate from the
+exit `0` you get when a scan ran and found nothing is the heart of the
+first-run experience.
+
+## Input formats and scanner behaviour
+
+| Input | Behaviour |
+|---|---|
+| current npm audit JSON | always run, as the default input |
+| osv-scanner JSON | run only when it is installed |
+| pnpm / npm 6 style `advisories` JSON | read and converted with `--input` |
+| yarn v1 | when `osv-scanner` is installed it reads `yarn.lock` directly; without it, the reason the project cannot be scanned is shown |
+| saved scanner output | pass `--input <file>` as many times as needed |
+
+> A scanner exiting non-zero because it found something is normal. The skipped note appears only when the scanner is missing or its output is empty.
+
+## What the first run looks like
+
+```text
+fix these 5 now
+
+critical  minimist   GHSA-XXXX-XXXX-XXXX  → 1.2.3
+high      lodash     CVE-2024-XXXXX       → 4.17.21
+
+13 reported → 13 after merge → 5 to fix
+first run — record these as accepted with --update-baseline
+```
+
+## Accepting existing vulnerabilities with a baseline
+
+```bash
+npm run judge -- --update-baseline
+# or, when using the npm package
+npx zero-shelter judge --update-baseline
+```
+
+This records the current result in `.zero-shelter/baseline.json`. From the next run on, only new findings are left to fail on.
+
+| Result | Meaning |
+|---|---|
+| `✓ nothing new to fix` | no new findings |
+| `exit code 0` | CI passes |
+| findings printed | a new vulnerability appeared |
+| `exit code 1` | CI fails |
+
+## Main options
+
+| Option | Purpose |
+|---|---|
+| `--input <file>` | feed scanner output directly, repeatable |
+| `--format text\|json\|sarif\|html` | choose the output format |
+| `--lang en\|ko` | choose the HTML report language |
+| `--stamp <text>` | add a line to the HTML footer |
+| `--json` | shorthand for JSON output |
+| `--output <file>` | write to a file instead of stdout |
+| `--explain` | show the score and the reasoning behind it |
+| `--top <n>` | print at most n entries |
+| `--record` | record this run in `.zero-shelter/history.jsonl` |
+| `--baseline <file>` | change the baseline path |
+| `--cwd <dir>` | change the project path being judged |
+
+`version`, `history [--json] [--last <n>]` and `hook` are separate commands.
+
+## History and the HTML report
+
+```bash
+npx zero-shelter judge --record
+npx zero-shelter history --last 5
+npx zero-shelter judge --format html --lang ko --output report.html
+```
+
+`history` records only the runs you ask it to, as JSONL. The HTML report opens
+with no network access and no separate build, and it holds the fix commands,
+the agent prompt, the score reasoning and the baseline/history state in one
+file.
+
+## CI integration
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+
+- name: Judge
+  id: judge
+  continue-on-error: true
+  run: npx zero-shelter judge --format sarif --output zero-shelter.sarif
+
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: zero-shelter.sarif
+
+- name: Fail if this change introduced something new
+  if: steps.judge.outcome == 'failure'
+  run: exit 1
+```
+
+| Output format | Purpose |
+|---|---|
+| text | a person reading a terminal |
+| JSON | another program or an agent |
+| SARIF | upload to GitHub Code Scanning |
+
+## Coding agent integration
+
+```bash
+echo '{"cwd":"/path/to/project"}' | npx zero-shelter hook
+```
+
+The hook adds the current findings to the context, using the `cwd` payload or
+`--cwd`/`--baseline`, and it neither blocks nor rewrites the prompt. A scanner,
+baseline or payload error does not interrupt the development session either: it
+ends quietly with exit `0`.
+
+- [[Agent-Hook]] — configuration examples and what it covers
+- [[Troubleshooting]] — run errors and how to resolve them
+
+<details>
+<summary>한국어</summary>
+
 # 사용자 설치와 사용 흐름
 
-> 2026-08-24 기준: package `0.0.5` preview가 npm registry에 publish되어 있습니다.
+> package는 npm registry에 publish되어 있습니다. 현재 버전은
+> `npm view zero-shelter version`으로 확인합니다.
 
 ## 전체 흐름
 
@@ -24,7 +197,7 @@ flowchart TD
 
 | 상황 | 사용 방법 | 현재 상태 |
 |---|---|---|
-| npm package 바로 사용 | `npx zero-shelter judge` | 현재 사용 가능 (`0.0.5`) |
+| npm package 바로 사용 | `npx zero-shelter judge` | 현재 사용 가능 |
 | 프로젝트 devDependency 설치 | `npm install --save-dev zero-shelter` | 현재 사용 가능 |
 | 저장소에서 바로 사용 | `npm ci && npm run build && npm run judge` | 개발·기여용 |
 | 빌드된 소스 직접 실행 | `node dist/bin.js judge` | build 이후 가능 |
@@ -109,7 +282,7 @@ npx zero-shelter judge --update-baseline
 | `--baseline <file>` | baseline 경로 변경 |
 | `--cwd <dir>` | 검사할 프로젝트 경로 변경 |
 
-별도 command로는 `version`, `history [--json] [--last <n>]`, `hook`을 제공합니다.
+`version`, `history [--json] [--last <n>]`, `hook`은 별도 command입니다.
 
 ## 기록·HTML report
 
@@ -162,3 +335,5 @@ context에 추가하지만 prompt를 막거나 재작성하지 않습니다. sca
 
 - [[Agent-Hook]] — 설정 예시와 동작 범위
 - [[Troubleshooting]] — 실행 오류와 해결 방법
+
+</details>

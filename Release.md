@@ -1,16 +1,81 @@
 # Release
 
+## Package state
+
+| Field | Value |
+|---|---|
+| name | `zero-shelter` |
+| version | see `package.json` |
+| Node | `>=20` |
+| binary | `zero-shelter` → `dist/bin.js` |
+| package files | `dist` only |
+| publish hook | `prepublishOnly`: build + test |
+| npm registry | published; `npm view zero-shelter version` gives the current one |
+| publish path | GitHub Release → Actions OIDC trusted publishing |
+| npm token | not used (no `NPM_TOKEN`) |
+
+## Before publishing
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run qa
+npm pack --dry-run
+```
+
+| Check | Passes when |
+|---|---|
+| tests | the whole suite passes |
+| typecheck | no errors |
+| build | `dist/` is produced |
+| package contents | only the `dist/` needed to run is included |
+| CLI | `node dist/bin.js --help` works |
+| hook | it reads JSON on stdin and exits 0 even on error |
+| package QA | all 14 install/first-run checks pass against the installed tarball |
+
+## Smoke test after publishing
+
+```bash
+npm view zero-shelter version
+npx --yes zero-shelter@latest --version
+npx --yes zero-shelter@latest judge --help
+echo '{"cwd":"."}' | npx --yes zero-shelter@latest hook
+npx --yes zero-shelter@latest judge --format html --output report.html
+```
+
+The Owner signs off on the version bump and on creating the GitHub Release. Once a
+Release is published, `.github/workflows/publish.yml` ships the package over OIDC.
+Nobody runs `npm publish` from a laptop.
+
+## Using it in CI
+
+1. Check that `npm ci` and `npm run build` pass.
+2. Run `npx zero-shelter judge --format sarif --output zero-shelter.sarif`.
+3. Upload it to the Security tab with `github/codeql-action/upload-sarif@v3`.
+4. If judge comes back as failure, fail the job on the new Findings.
+
+The `npx` examples in the README assume a package that already works from the
+registry. After each release, check the `npx --yes zero-shelter@latest` smoke test
+result and update only the version and release state on the Wiki.
+
+<details>
+<summary>한국어</summary>
+
+# Release
+
 ## 현재 패키지 상태
 
 | 항목 | 현재 값 |
 |---|---|
 | name | `zero-shelter` |
-| version | `0.0.5` |
+| version | see `package.json` |
 | Node | `>=20` |
 | binary | `zero-shelter` → `dist/bin.js` |
 | package files | `dist`만 포함 |
 | publish hook | `prepublishOnly`: build + test |
-| npm registry | `0.0.5` latest로 publish 완료 |
+| npm registry | publish 완료. 현재 버전은 `npm view zero-shelter version` |
 | publish 방식 | GitHub Release → Actions OIDC trusted publishing |
 | npm token | 사용하지 않음 (`NPM_TOKEN` 없음) |
 
@@ -46,7 +111,7 @@ npx --yes zero-shelter@latest judge --format html --output report.html
 ```
 
 버전 변경과 GitHub Release 생성은 Owner가 최종 확인합니다. Release가 publish되면
-`.github/workflows/publish.yml`이 OIDC로 package를 배포하며, 개발자 노트북에서
+`.github/workflows/publish.yml`이 OIDC로 package를 배포합니다. 개발자 노트북에서
 `npm publish`를 직접 실행하지 않습니다.
 
 ## CI 사용 예
@@ -59,3 +124,5 @@ npx --yes zero-shelter@latest judge --format html --output report.html
 현재 README의 `npx` 예시는 registry에서 동작하는 package를 기준으로 합니다. 각
 release 후에는 `npx --yes zero-shelter@latest` smoke test 결과를 확인하고, Wiki의
 버전·release 상태만 갱신합니다.
+
+</details>
