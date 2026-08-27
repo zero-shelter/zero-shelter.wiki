@@ -95,6 +95,24 @@ This records the current result in `.zero-shelter/baseline.json`. From the next 
 | findings printed | a new vulnerability appeared |
 | `exit code 1` | CI fails |
 
+## Reachable remediation guidance
+
+The `clears N` number is now checked against an npm `package-lock.json` when a
+project has one. The tool reads the installed copies and the ranges declared by
+their dependents, so it does not promise that `npm i package@version` clears a
+finding that another package will keep on an older version.
+
+When a direct dependency is unreachable in practice, its findings move to the
+`overrides` guidance and the report names the blocking dependents. If no usable
+npm lockfile is available, the tool falls back to name-level advice rather than
+inventing a reachability claim. The range check is conservative: an unparsed
+range is treated as not accepting the fix.
+
+On the uptime-kuma case that motivated `0.0.7`, the old report promised that
+`npm i tar@7.5.22` would clear 12 findings even though several dependents kept
+`tar@^6`. The current report moves those findings to `overrides`, names the
+blockers, and only counts the upgrades that the lockfile supports.
+
 ## Main options
 
 | Option | Purpose |
@@ -272,6 +290,23 @@ npx zero-shelter judge --update-baseline
 | `exit code 0` | CI 통과 |
 | Finding 출력 | 새 취약점 발생 |
 | `exit code 1` | CI 실패 |
+
+## 도달 가능한 조치 안내
+
+`clears N` 숫자는 프로젝트에 npm `package-lock.json`이 있을 때 실제 lockfile을
+기준으로 확인합니다. 설치된 copy와 각 dependent가 선언한 version range를 읽기
+때문에, 다른 package가 이전 version을 계속 요구하는데도
+`npm i package@version`이 Finding을 해결한다고 약속하지 않습니다.
+
+실제로 도달할 수 없는 direct dependency는 `overrides` 안내로 이동하고, 어떤
+dependent가 막고 있는지 표시합니다. 사용할 수 있는 npm lockfile이 없으면
+도달 가능성을 추측하지 않고 package 이름 기준 안내로 돌아갑니다. 해석하지
+못한 range는 보수적으로 fix를 허용하지 않는 것으로 처리합니다.
+
+`0.0.7`의 기준이 된 uptime-kuma 사례에서는 여러 dependent가 `tar@^6`을
+유지하는데도 이전 report가 `npm i tar@7.5.22`로 12개를 해결한다고 약속했습니다.
+현재 report는 해당 Finding을 `overrides`로 옮기고 blocker를 표시하며, lockfile이
+실제로 지지하는 업그레이드만 `clears`에 포함합니다.
 
 ## 주요 옵션
 

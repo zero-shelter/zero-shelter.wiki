@@ -36,7 +36,7 @@ npm run qa
 | `npm run qa` | install the packed package and run first-run QA |
 | `npm pack --dry-run` | see which files go into the npm package |
 
-`main` currently has 24 test files and 211 passing tests, with the
+`main` currently has 26 test files and 246 passing tests, with the
 Ubuntu/macOS/Windows test matrix and the Linux and Windows package install QA
 green. These numbers get re-checked on the next CI run.
 
@@ -111,7 +111,7 @@ npm run qa
 | `npm run qa` | packed package 설치·first-run QA |
 | `npm pack --dry-run` | npm package 포함 파일 확인 |
 
-현재 `main`은 24개 테스트 파일, 211개 테스트가 통과했고
+현재 `main`은 26개 테스트 파일, 246개 테스트가 통과했고
 Ubuntu·macOS·Windows test matrix와 Linux·Windows package install QA도
 함께 통과했습니다. 수치는 다음 CI 실행에서 다시 확인합니다.
 

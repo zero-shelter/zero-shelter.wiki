@@ -23,7 +23,7 @@ They do not measure SAST, secret scanning, prompt-intent rules, or model accurac
 | Scan clarity | A missing, unreadable, or failed scanner run is not presented as a clean result. | Error and partial-scan cases. |
 | Baseline integrity | A damaged or incompatible baseline fails clearly; an omitted scanner source cannot be described as a resolved finding. | Baseline and source-coverage cases. |
 | Output consistency | Text, JSON, SARIF, HTML, and hook output describe the same judgment without silently changing counts, rank, or action. | Cross-format cases. |
-| Actionability | A finding shown as `fix now` explains its rank and does not promise an unsafe or unavailable remediation. | Direct and transitive dependency cases. |
+| Actionability | A finding shown as `fix now` explains its rank and does not promise an unsafe or unreachable remediation. `clears N` reflects the npm lockfile when available, and blocked ranges receive `overrides` guidance. | Direct, transitive, workspace, and lockfile reachability cases. |
 | Human presentation control | `--no-color` overrides `FORCE_COLOR` for human text without changing JSON, SARIF, file output, findings, or exit codes. | `test/no-color.test.ts` and the CLI case catalogue. |
 | Regression protection | Every fixed defect that can be automated has a regression test. | Linked test or fixture. |
 

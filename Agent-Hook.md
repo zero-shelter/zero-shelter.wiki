@@ -3,6 +3,11 @@
 `zero-shelter hook` passes the current project's unresolved dependency findings
 into a coding agent's context.
 
+When an npm `package-lock.json` is available, its action commands use the same
+reachability check as the human report. The hook does not hand an agent a
+command that leaves a vulnerable copy behind; it names the blocking dependents
+and points to `package.json` `overrides` instead.
+
 ## Running it
 
 ```bash
@@ -35,6 +40,7 @@ payload.
 |---|---|
 | Unresolved findings exist | Passes up to 5 of the highest-priority ones, along with any fix command that is available, as `hookSpecificOutput` |
 | More findings or commands exist | States the total and how many were not shown |
+| A direct fix cannot reach every copy | Omits the misleading `npm i` command and explains the blocking dependent/range |
 | All approved in the baseline | Prints nothing |
 | No scanner, baseline error, payload error | Exits quietly |
 | Every execution path | exit code `0` |
@@ -44,6 +50,8 @@ Example context:
 ```text
 zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
 - critical minimist (GHSA-XXXX, fixed in 1.2.8)
+Fixable now:
+$ npm i minimist@1.2.8   # clears 2
 Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
 ```
 
@@ -69,6 +77,10 @@ prompt the user typed.
 # Agent Hook
 
 `zero-shelter hook`은 현재 프로젝트의 미해결 dependency Finding을 코딩 에이전트의 context에 전달합니다.
+
+npm `package-lock.json`이 있으면 사람이 보는 report와 같은 도달성 확인을 거친
+조치 명령을 전달합니다. 취약한 copy를 남기는 `npm i` 명령은 전달하지 않고,
+어떤 dependent와 range가 막는지와 `package.json` `overrides` 경로를 안내합니다.
 
 ## 실행
 
@@ -101,6 +113,7 @@ npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.j
 |---|---|
 | 미해결 Finding 있음 | 우선순위 높은 최대 5개와 가능한 조치 명령을 `hookSpecificOutput`으로 전달 |
 | 더 많은 Finding·조치 명령 있음 | 전체 개수와 표시하지 않은 개수를 함께 알림 |
+| 하나의 조치가 모든 copy에 도달하지 못함 | 오해를 부르는 `npm i` 명령은 빼고 blocker dependent/range를 설명 |
 | baseline에 모두 승인됨 | 아무것도 출력하지 않음 |
 | scanner 없음·baseline 오류·payload 오류 | 조용히 종료 |
 | 모든 실행 경로 | exit code `0` |
@@ -110,6 +123,8 @@ npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.j
 ```text
 zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
 - critical minimist (GHSA-XXXX, fixed in 1.2.8)
+Fixable now:
+$ npm i minimist@1.2.8   # clears 2
 Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
 ```
 

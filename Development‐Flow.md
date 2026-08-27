@@ -34,6 +34,7 @@ flowchart LR
 | Agent and operations | #67~#71 | fix/ci/baseline skills, AGENTS, workspace prompt | merged |
 | Quality and accessibility | #72~#75 | Korean copy, 0.0.5 release, contrast, truncation | merged |
 | Translation, QA and claims | #76, #78~#83 | product docs synced with the CLI, executable QA, claim checks, logical CSS, 0.0.6 release, Windows coverage | merged |
+| Reachable remediation / 0.0.7 | Issue #84 → PR #85 | lockfile/range-aware `clears`, blocker names, safer `overrides` guidance | merged |
 | Contribution governance | #38 | contributor/Owner rules, issue and PR templates | merged |
 
 ## PRs
@@ -59,6 +60,7 @@ flowchart LR
 | #67~#71 | agent and operations | fix/ci/baseline skills, AGENTS, workspace prompt |
 | #72~#75 | quality and accessibility | Korean copy, 0.0.5, contrast, truncation |
 | #76, #78~#83 | translation, QA and claims | docs match the CLI, executable quality gates, claim checks, 0.0.6 and Windows coverage |
+| #85 (Issue #84) | reachable remediation | `clears` only counts reachable upgrades; blockers move to `overrides` guidance in 0.0.7 |
 | #38 | contribution governance | contributor/Owner rules and issue/PR templates |
 
 ## Current state of main
@@ -74,11 +76,11 @@ npm run qa
 
 | Check | Last result |
 |---|---|
-| tests | 24 files, 211 passing |
+| tests | 26 files, 246 passing |
 | typecheck | pass |
 | build | pass |
 | package QA | 14/14 tarball install checks on Linux and Windows |
-| npm registry | `zero-shelter` published, latest on the registry |
+| npm registry | `zero-shelter@0.0.7` latest on the registry |
 | release | GitHub Release plus npm OIDC publish |
 
 ## Still open
@@ -128,6 +130,7 @@ flowchart LR
 | Agent·운영 | #67~#71 | fix/ci/baseline skill, AGENTS, workspace prompt | merge 완료 |
 | 품질·접근성 | #72~#75 | 한국어 문장, release 0.0.5, contrast, truncation | merge 완료 |
 | 번역·QA·주장 검증 | #76, #78~#83 | 문서와 CLI 동기화, 실행 QA, 주장 검사, 논리 CSS, 0.0.6·Windows 보강 | merge 완료 |
+| 도달 가능한 조치 / 0.0.7 | Issue #84 → PR #85 | lockfile/range 기반 `clears`, blocker 이름, 안전한 `overrides` 안내 | merge 완료 |
 | 기여 거버넌스 | #38 | contributor/Owner 규칙, Issue·PR template | merge 완료 |
 
 ## PR 목록
@@ -153,6 +156,7 @@ flowchart LR
 | #67~#71 | Agent·운영 | fix/ci/baseline skill, AGENTS, workspace prompt |
 | #72~#75 | 품질·접근성 | 한국어 문장, 0.0.5, contrast, truncation |
 | #76, #78~#83 | 번역·QA·주장 검증 | 문서와 CLI 일치, 실행 QA, 주장 검사, 0.0.6·Windows 보강 |
+| #85 (Issue #84) | 도달 가능한 조치 판별 | `clears`가 실제 도달 가능한 업그레이드만 세고 나머지는 `overrides`로 안내 |
 | #38 | 기여 거버넌스 | contributor/Owner 규칙과 Issue·PR template |
 
 ## 현재 main의 실행 기준
@@ -168,11 +172,11 @@ npm run qa
 
 | 확인 항목 | 최신 확인 결과 |
 |---|---|
-| 테스트 | 24개 파일, 211개 통과 |
+| 테스트 | 26개 파일, 246개 통과 |
 | typecheck | 통과 |
 | build | 통과 |
 | package QA | Linux·Windows tarball 설치 QA 14/14 |
-| npm registry | `zero-shelter` publish 완료, registry의 latest |
+| npm registry | `zero-shelter@0.0.7` publish 완료, registry의 latest |
 | release | GitHub Release + npm OIDC publish |
 
 ## 아직 남은 제품 작업

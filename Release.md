@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | name | `zero-shelter` |
-| version | see `package.json` |
+| version | `0.0.7` |
 | Node | `>=20` |
 | binary | `zero-shelter` → `dist/bin.js` |
 | package files | `dist` only |
@@ -13,6 +13,7 @@
 | npm registry | published; `npm view zero-shelter version` gives the current one |
 | publish path | GitHub Release → Actions OIDC trusted publishing |
 | npm token | not used (no `NPM_TOKEN`) |
+| remediation | lockfile/range-aware `clears`; blocked upgrades move to `overrides` guidance |
 
 ## Before publishing
 
@@ -43,6 +44,7 @@ npx --yes zero-shelter@latest --version
 npx --yes zero-shelter@latest judge --help
 echo '{"cwd":"."}' | npx --yes zero-shelter@latest hook
 npx --yes zero-shelter@latest judge --format html --output report.html
+npx --yes zero-shelter@latest judge --no-color
 ```
 
 The Owner signs off on the version bump and on creating the GitHub Release. Once a
@@ -70,7 +72,7 @@ result and update only the version and release state on the Wiki.
 | 항목 | 현재 값 |
 |---|---|
 | name | `zero-shelter` |
-| version | see `package.json` |
+| version | `0.0.7` |
 | Node | `>=20` |
 | binary | `zero-shelter` → `dist/bin.js` |
 | package files | `dist`만 포함 |
@@ -78,6 +80,7 @@ result and update only the version and release state on the Wiki.
 | npm registry | publish 완료. 현재 버전은 `npm view zero-shelter version` |
 | publish 방식 | GitHub Release → Actions OIDC trusted publishing |
 | npm token | 사용하지 않음 (`NPM_TOKEN` 없음) |
+| 조치 판별 | lockfile/range 기반 `clears`; 도달할 수 없는 업그레이드는 `overrides` 안내 |
 
 ## 배포 전 확인
 
@@ -108,6 +111,7 @@ npx --yes zero-shelter@latest --version
 npx --yes zero-shelter@latest judge --help
 echo '{"cwd":"."}' | npx --yes zero-shelter@latest hook
 npx --yes zero-shelter@latest judge --format html --output report.html
+npx --yes zero-shelter@latest judge --no-color
 ```
 
 버전 변경과 GitHub Release 생성은 Owner가 최종 확인합니다. Release가 publish되면

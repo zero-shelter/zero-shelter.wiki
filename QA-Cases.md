@@ -33,6 +33,7 @@ The repository's detailed QA baseline lives in [`docs/qa/`](https://github.com/z
 | COMPLEX-03 | Compare direct and transitive dependencies with different fix information. | Rank reasons and remediation language remain accurate for each dependency type. | Required |
 | COMPLEX-04 | Limit displayed findings with `--top`. | Display is limited without changing total counts, baseline state, or the underlying order. | Required |
 | COMPLEX-05 | Open and copy an HTML report from disk. | Contrast remains readable, copy has a browser fallback, and the report stays self-contained. | Required |
+| COMPLEX-06 | Check whether a direct upgrade reaches every installed copy. | `clears N` counts only reachable findings; blocked ranges are named and moved to `overrides` guidance. | Required |
 
 ## Error cases
 

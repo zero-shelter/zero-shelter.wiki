@@ -19,11 +19,11 @@ to a coding agent through the Agent Hook, so a session starts already knowing it
 
 | Area | State |
 |---|---|
-| `main` | judge, baseline, SARIF, HTML, history, agent hook, Claude Code plugin |
+| `main` | judge, baseline, lockfile-aware remediation, SARIF, HTML, history, agent hook, Claude Code plugin |
 | Input | runs npm/pnpm audit, runs `osv-scanner` optionally, reads npm 6 and pnpm advisories formats. yarn v1 goes through the osv-scanner path |
-| Tests | 24 files, 211 tests passing |
+| Tests | 26 files, 246 tests passing |
 | CI | tests on Ubuntu/macOS/Windows, package install QA, a run against this repository itself, third-party doc freshness check |
-| Package | `0.0.6` preview published to npm. Shipped via GitHub Release + OIDC workflow |
+| Package | `0.0.7` preview published to npm. Shipped via GitHub Release + OIDC workflow |
 | benchmark | 4 external repositories captured, 47–54% less reported. No ground-truth labels yet |
 
 ## How the pieces came together
@@ -53,6 +53,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | scanner and CI hardening | #55~#60 | pnpm audit, better merging, install QA, OIDC publish | in main |
 | Agent operations and governance | #67~#75, #38 | skills, AGENTS, accessibility, contribution rules | in main |
 | Translation, QA and claims | #76, #78~#83 | docs sync, executable QA, claim checks, translation-ready report, 0.0.6 and Windows coverage | in main |
+| Reachable remediation / 0.0.7 | Issue #84 → PR #85 | lockfile/range-aware `clears`, blocker names, and safer `overrides` guidance | in main |
 
 ## What you can use on main today
 
@@ -65,6 +66,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | A report meant for a human | `npx zero-shelter judge --format html --output report.html` |
 | Coding agent hook | `npx zero-shelter hook` |
 | Human text without ANSI color | `npx zero-shelter judge --no-color` |
+| Checking whether an upgrade reaches every copy | `npx zero-shelter judge --explain` |
 
 > For detailed usage and the exit code contract,
 > check the repository docs first.
@@ -95,6 +97,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | baseline ratchet | Label-based accuracy measurement |
 | text/JSON/SARIF/HTML output | — |
 | baseline ratchet and run history | — |
+| lockfile-aware remediation and `overrides` guidance | — |
 | Agent Hook context | prompt intent detection, prompt rewriting |
 
 > Not every PR adds a user-facing feature directly. Some of them are internal
@@ -123,11 +126,11 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 
 | 영역 | 현재 상태 |
 |---|---|
-| `main` | judge·baseline·SARIF·HTML·history·agent hook·Claude Code plugin 포함 |
+| `main` | judge·baseline·lockfile-aware remediation·SARIF·HTML·history·agent hook·Claude Code plugin 포함 |
 | 입력 | npm/pnpm audit 실행, `osv-scanner` 선택 실행, npm 6/pnpm advisories 형식 지원. yarn v1은 osv-scanner 경로 사용 |
-| 테스트 | 24개 파일, 211개 테스트 통과 |
+| 테스트 | 26개 파일, 246개 테스트 통과 |
 | CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
-| 패키지 | `0.0.6` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
+| 패키지 | `0.0.7` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
 | benchmark | 외부 저장소 4개 캡처, 47~54% 보고량 감소. 정답 라벨은 아직 없음 |
 
 ## 기능이 완성되는 과정
@@ -157,6 +160,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | scanner·CI 보강 | #55~#60 | pnpm audit, 병합 보강, install QA, OIDC publish | main 반영 |
 | Agent 운영·거버넌스 | #67~#75, #38 | skill, AGENTS, 접근성, 기여 규칙 | main 반영 |
 | 번역·QA·주장 검증 | #76, #78~#83 | 문서 동기화, 실행 QA, 주장 검사, 번역 가능한 리포트, 0.0.6·Windows 보강 | main 반영 |
+| 도달 가능한 조치 / 0.0.7 | Issue #84 → PR #85 | lockfile/range 기반 `clears`, blocker 이름, 안전한 `overrides` 안내 | main 반영 |
 
 ## 현재 main에서 사용할 수 있는 것
 
@@ -169,6 +173,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | 사람이 보는 리포트 | `npx zero-shelter judge --format html --output report.html` |
 | 코딩 에이전트 hook | `npx zero-shelter hook` |
 | 사람용 text 색상 끄기 | `npx zero-shelter judge --no-color` |
+| 업그레이드가 모든 copy에 도달하는지 확인 | `npx zero-shelter judge --explain` |
 
 > 상세 사용법과 exit code 계약은 저장소 문서를 먼저 확인하세요.
 
@@ -198,6 +203,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | baseline ratchet | 라벨 기반 정확도 측정 |
 | text·JSON·SARIF·HTML 출력 | — |
 | baseline ratchet·실행 history | — |
+| lockfile-aware remediation·`overrides` 안내 | — |
 | Agent Hook context | prompt intent detection·prompt 재작성 |
 
 > 모든 PR이 사용자 기능을 직접 추가하지는 않습니다. 일부는 내부 기반이나 문서, 테스트, benchmark, 패키징 작업입니다.

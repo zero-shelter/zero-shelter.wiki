@@ -61,6 +61,17 @@ npm audit exits non-zero when it finds vulnerabilities. zero-shelter reads that
 stdout and converts it into findings, so it does not treat the scanner itself
 as failed just because vulnerabilities exist.
 
+## `clears N` is missing or moves to `overrides`
+
+The report checks an npm `package-lock.json` when one is available. If another
+dependent keeps an older range, or the tree contains another vulnerable copy,
+the upgrade command is not promised as a direct fix. The report names the
+blocking dependent and shows the `package.json` `overrides` path instead.
+
+This is conservative by design. An npm lockfile is needed for copy-level
+reachability; without one, the report falls back to name-level advice. An
+unparsed dependency range is treated as not accepting the proposed fix.
+
 ## What `nothing new to fix` means
 
 Every current finding is already accepted in `.zero-shelter/baseline.json`, so
@@ -174,6 +185,17 @@ Node를 업그레이드한 뒤 다시 실행합니다. 이 오류는 scanner를 
 ## npm audit가 non-zero로 끝나는 경우
 
 npm audit는 취약점을 발견하면 non-zero로 종료합니다. zero-shelter는 그 stdout을 읽어 Finding으로 변환하므로, 취약점이 있다는 이유만으로 scanner 자체를 실패로 처리하지 않습니다.
+
+## `clears N`이 사라지거나 `overrides`로 이동하는 경우
+
+사용 가능한 npm `package-lock.json`이 있으면 report가 실제 설치 copy와 dependent의
+range를 확인합니다. 다른 dependent가 이전 range를 유지하거나 취약한 copy가 더
+남는다면 직접 해결하는 것처럼 업그레이드 명령을 약속하지 않습니다. 대신 blocker
+dependent와 `package.json`의 `overrides` 경로를 표시합니다.
+
+이는 보수적인 동작입니다. copy 단위 도달성 확인에는 npm lockfile이 필요하며,
+없으면 package 이름 수준의 안내로 돌아갑니다. 해석하지 못한 dependency range는
+제안한 fix를 허용하지 않는 것으로 처리합니다.
 
 ## `nothing new to fix`가 의미하는 것
 
