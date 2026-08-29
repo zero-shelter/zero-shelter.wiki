@@ -22,6 +22,7 @@ npm test
 npm run typecheck
 npm run build
 npm run qa
+npm run qa:agent
 ```
 
 ## Local checks
@@ -35,8 +36,9 @@ npm run qa
 | `npm run third-party` | generate the third-party docs |
 | `npm run qa` | install the packed package and run first-run QA |
 | `npm pack --dry-run` | see which files go into the npm package |
+| `npm run qa:agent` | exercise the hook, five skills, HTML prompts, and plugin manifest |
 
-`main` currently has 26 test files and 246 passing tests, with the
+`main` currently has 33 test files and 311 passing tests, with the
 Ubuntu/macOS/Windows test matrix and the Linux and Windows package install QA
 green. These numbers get re-checked on the next CI run.
 
@@ -58,8 +60,9 @@ Review looks past line counts and comment counts to one thing: did you build the
 
 CI runs typecheck and test on an Ubuntu/macOS/Windows matrix. A separate
 install-experience job installs the packed package on Linux and Windows and
-checks the first run, and a self job runs the repository itself through both
-scanners and the SARIF path. One more job checks that `THIRD_PARTY.md` and
+checks the first run. It also runs `npm run qa:agent` for the hook, five skills,
+HTML prompts, and plugin manifest. A self job runs the repository itself through
+both scanners and the SARIF path. One more job checks that `THIRD_PARTY.md` and
 `THIRD_PARTY.ko.md` have not drifted from package.json.
 
 ## Language and commits
@@ -97,6 +100,7 @@ npm test
 npm run typecheck
 npm run build
 npm run qa
+npm run qa:agent
 ```
 
 ## 로컬 검증 명령
@@ -110,8 +114,9 @@ npm run qa
 | `npm run third-party` | 서드파티 문서 생성 |
 | `npm run qa` | packed package 설치·first-run QA |
 | `npm pack --dry-run` | npm package 포함 파일 확인 |
+| `npm run qa:agent` | hook·5개 skill·HTML prompt·plugin manifest 검증 |
 
-현재 `main`은 26개 테스트 파일, 246개 테스트가 통과했고
+현재 `main`은 33개 테스트 파일, 311개 테스트가 통과했고
 Ubuntu·macOS·Windows test matrix와 Linux·Windows package install QA도
 함께 통과했습니다. 수치는 다음 CI 실행에서 다시 확인합니다.
 
@@ -133,7 +138,8 @@ Ubuntu·macOS·Windows test matrix와 Linux·Windows package install QA도
 
 CI는 Ubuntu·macOS·Windows matrix에서 typecheck와 test를 실행합니다. 별도
 install-experience job은 packed package를 Linux·Windows에 설치해 first-run을
-확인하고, self job은 저장소 자체를 두 scanner와 SARIF 경로까지 실행합니다.
+확인하고 `npm run qa:agent`로 hook·5개 skill·HTML prompt·plugin manifest도
+검증합니다. self job은 저장소 자체를 두 scanner와 SARIF 경로까지 실행하고,
 또 다른 job은 `THIRD_PARTY.md`와 `THIRD_PARTY.ko.md`가 package.json과
 어긋나지 않는지 확인합니다.
 

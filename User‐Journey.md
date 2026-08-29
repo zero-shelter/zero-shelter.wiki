@@ -95,6 +95,9 @@ This records the current result in `.zero-shelter/baseline.json`. From the next 
 | findings printed | a new vulnerability appeared |
 | `exit code 1` | CI fails |
 
+The baseline also records which scanner sources contributed, so a source missing
+from a later run is reported as uncertainty rather than silently treated as a fix.
+
 ## Reachable remediation guidance
 
 The `clears N` number is now checked against an npm `package-lock.json` when a
@@ -107,6 +110,18 @@ When a direct dependency is unreachable in practice, its findings move to the
 npm lockfile is available, the tool falls back to name-level advice rather than
 inventing a reachability claim. The range check is conservative: an unparsed
 range is treated as not accepting the fix.
+
+The remediation command and forced-version key follow the detected package manager:
+
+| Lockfile | Direct upgrade | Forced version key |
+|---|---|---|
+| `package-lock.json` | `npm i package@version` | `overrides` |
+| `pnpm-lock.yaml` | `pnpm add package@version` | `pnpm.overrides` |
+| `yarn.lock` | `yarn add package@version` | `resolutions` |
+
+Only npm `package-lock.json` currently provides the copy-level range reader needed
+to promise a `clears N` count. The other dialects keep the command accurate and
+explain when the count cannot be verified.
 
 On the uptime-kuma case that motivated `0.0.7`, the old report promised that
 `npm i tar@7.5.22` would clear 12 findings even though several dependents kept
@@ -126,6 +141,7 @@ blockers, and only counts the upgrades that the lockfile supports.
 | `--explain` | show the score and the reasoning behind it |
 | `--top <n>` | print at most n entries |
 | `--record` | record this run in `.zero-shelter/history.jsonl` |
+| `--update-baseline` | accept the current findings into the baseline |
 | `--baseline <file>` | change the baseline path |
 | `--cwd <dir>` | change the project path being judged |
 | `--version` | print the installed package version |
@@ -291,6 +307,9 @@ npx zero-shelter judge --update-baseline
 | Finding 출력 | 새 취약점 발생 |
 | `exit code 1` | CI 실패 |
 
+baseline에는 어떤 scanner source가 기여했는지도 기록하므로, 다음 실행에서 source가
+빠지면 조치 완료로 조용히 처리하지 않고 불확실성으로 표시합니다.
+
 ## 도달 가능한 조치 안내
 
 `clears N` 숫자는 프로젝트에 npm `package-lock.json`이 있을 때 실제 lockfile을
@@ -302,6 +321,18 @@ npx zero-shelter judge --update-baseline
 dependent가 막고 있는지 표시합니다. 사용할 수 있는 npm lockfile이 없으면
 도달 가능성을 추측하지 않고 package 이름 기준 안내로 돌아갑니다. 해석하지
 못한 range는 보수적으로 fix를 허용하지 않는 것으로 처리합니다.
+
+조치 명령과 강제 version key는 감지한 package manager의 문법을 따릅니다.
+
+| Lockfile | 직접 업그레이드 | 강제 version key |
+|---|---|---|
+| `package-lock.json` | `npm i package@version` | `overrides` |
+| `pnpm-lock.yaml` | `pnpm add package@version` | `pnpm.overrides` |
+| `yarn.lock` | `yarn add package@version` | `resolutions` |
+
+현재 copy 단위 range를 읽어 `clears N`을 약속할 수 있는 것은 npm
+`package-lock.json`입니다. 다른 dialect도 명령은 맞게 출력하지만, 확인할 수
+없는 count는 표시하지 않고 그 이유를 설명합니다.
 
 `0.0.7`의 기준이 된 uptime-kuma 사례에서는 여러 dependent가 `tar@^6`을
 유지하는데도 이전 report가 `npm i tar@7.5.22`로 12개를 해결한다고 약속했습니다.
@@ -321,6 +352,7 @@ dependent가 막고 있는지 표시합니다. 사용할 수 있는 npm lockfile
 | `--explain` | 점수와 판단 근거 표시 |
 | `--top <n>` | 최대 n개만 출력 |
 | `--record` | 현재 실행을 `.zero-shelter/history.jsonl`에 기록 |
+| `--update-baseline` | 현재 Finding을 baseline에 수용 |
 | `--baseline <file>` | baseline 경로 변경 |
 | `--cwd <dir>` | 검사할 프로젝트 경로 변경 |
 | `--version` | 설치된 package version 출력 |

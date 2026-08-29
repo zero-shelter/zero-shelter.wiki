@@ -33,6 +33,7 @@ flowchart LR
 | Vocabulary | `finding.ts`, `normalize.ts`, `fingerprint.ts` | the shared contract for aliases, normalization and identity | no |
 | Judgment | `merge.ts`, `triage.ts`, `baseline.ts`, `judge.ts` | merge, score, apply the baseline | no |
 | Reachability | `lockfile.ts`, `version-range.ts` | checks whether a published fix reaches every copy in an npm lockfile | lockfile read by Entry |
+| Package manager | `package-manager.ts` | selects the detected manager's install command, override key, and clears-count promise | lockfile read |
 | Presentation | `report.ts`, `sarif.ts`, `html.ts`, `actions.ts`, `messages.ts` | text, JSON, explain, SARIF, HTML, action prompts | no |
 | Run history | `history.ts`, `cli.ts` | records and compares only the runs you ask for, in `.zero-shelter/history.jsonl` | the file itself is Entry's job |
 | Agent integration | `hook.ts` | turns the verdict and its action commands into `UserPromptSubmit` context | no |
@@ -104,6 +105,7 @@ sequenceDiagram
 | Live scans | npm/pnpm audit, osv-scanner optional |
 | Saved input | `--input`, repeatable; the format is detected from the contents |
 | Lockfile context | npm `package-lock.json` when present; otherwise action advice falls back to name-level certainty |
+| Remediation dialect | npm `npm i` / `overrides`, pnpm `pnpm add` / `pnpm.overrides`, yarn `yarn add` / `resolutions` |
 | Older audit formats | pnpm/npm 6 `advisories`; yarn v1 goes through the osv-scanner path |
 | Output | text, JSON, `--explain`, SARIF, HTML; human text supports `--no-color` |
 | History | `judge --record`, `history [--json] [--last <n>]` |
@@ -180,6 +182,7 @@ flowchart LR
 | Vocabulary | `finding.ts`, `normalize.ts`, `fingerprint.ts` | alias·정규화·identity 공통 계약 | 없음 |
 | Judgment | `merge.ts`, `triage.ts`, `baseline.ts`, `judge.ts` | 병합·점수·baseline 적용 | 없음 |
 | Reachability | `lockfile.ts`, `version-range.ts` | npm lockfile에서 published fix가 모든 copy에 도달하는지 확인 | Entry가 lockfile 읽음 |
+| Package manager | `package-manager.ts` | 감지한 manager의 설치 명령·override key·clears count 약속 선택 | lockfile 읽음 |
 | Presentation | `report.ts`, `sarif.ts`, `html.ts`, `actions.ts`, `messages.ts` | text·JSON·explain·SARIF·HTML·조치 prompt 출력 | 없음 |
 | Run history | `history.ts`, `cli.ts` | 요청한 실행만 `.zero-shelter/history.jsonl`에 기록·비교 | 파일은 Entry가 담당 |
 | Agent integration | `hook.ts` | 판단 결과와 조치 명령을 `UserPromptSubmit` context로 변환 | 없음 |
@@ -251,6 +254,7 @@ sequenceDiagram
 | 입력 실행 | npm/pnpm audit, osv-scanner 선택 |
 | 저장된 입력 | `--input` 반복, 내용으로 형식 감지 |
 | Lockfile context | npm `package-lock.json`이 있으면 사용. 없으면 조치 안내는 이름 수준의 확실성으로 돌아감 |
+| Remediation dialect | npm `npm i` / `overrides`, pnpm `pnpm add` / `pnpm.overrides`, yarn `yarn add` / `resolutions` |
 | 오래된 audit 형식 | pnpm/npm 6 `advisories`; yarn v1은 osv-scanner 경로 |
 | 출력 | text·JSON·`--explain`·SARIF·HTML; human text는 `--no-color` 지원 |
 | 기록 | `judge --record`, `history [--json] [--last <n>]` |

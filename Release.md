@@ -23,6 +23,7 @@ npm run typecheck
 npm test
 npm run build
 npm run qa
+npm run qa:agent
 npm pack --dry-run
 ```
 
@@ -35,6 +36,7 @@ npm pack --dry-run
 | CLI | `node dist/bin.js --help` works |
 | hook | it reads JSON on stdin and exits 0 even on error |
 | package QA | all 14 install/first-run checks pass against the installed tarball |
+| agent QA | all 18 hook, skill, prompt, and plugin checks pass |
 
 ## Smoke test after publishing
 
@@ -90,6 +92,7 @@ npm run typecheck
 npm test
 npm run build
 npm run qa
+npm run qa:agent
 npm pack --dry-run
 ```
 
@@ -102,6 +105,7 @@ npm pack --dry-run
 | CLI | `node dist/bin.js --help` 동작 |
 | hook | JSON stdin을 받고 오류 시 exit 0 |
 | package QA | tarball 설치 후 14개 install/first-run check 통과 |
+| agent QA | hook·skill·prompt·plugin 검사 18개 통과 |
 
 ## publish 이후 smoke test
 

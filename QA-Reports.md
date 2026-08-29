@@ -6,6 +6,8 @@ Each report records the inspected scope, the quality gates considered, release b
 
 ## Reports
 
+- [[QA-Reports/2026-08-29|2026-08-29]] — current `main` / `0.0.7` repository and agent-surface documentation validation
+
 - [[QA-Reports/2026-08-27|2026-08-27]] — current `main` / `0.0.7` lockfile-aware remediation validation
 - [[QA-Reports/2026-08-26|2026-08-26]] — current `main` / `0.0.6` validation after the latest QA and documentation changes
 - [[QA-Reports/2026-08-24|2026-08-24]] — change-review validation for PR #78

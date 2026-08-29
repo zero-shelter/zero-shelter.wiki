@@ -21,8 +21,9 @@ to a coding agent through the Agent Hook, so a session starts already knowing it
 |---|---|
 | `main` | judge, baseline, lockfile-aware remediation, SARIF, HTML, history, agent hook, Claude Code plugin |
 | Input | runs npm/pnpm audit, runs `osv-scanner` optionally, reads npm 6 and pnpm advisories formats. yarn v1 goes through the osv-scanner path |
-| Tests | 26 files, 246 tests passing |
-| CI | tests on Ubuntu/macOS/Windows, package install QA, a run against this repository itself, third-party doc freshness check |
+| Tests | 33 files, 311 tests passing |
+| CI | tests on Ubuntu/macOS/Windows, package install QA, agent-surface QA, a run against this repository itself, third-party doc freshness check |
+| Current commit | `00256f2` on 2026-08-29 |
 | Package | `0.0.7` preview published to npm. Shipped via GitHub Release + OIDC workflow |
 | benchmark | 4 external repositories captured, 47–54% less reported. No ground-truth labels yet |
 
@@ -54,6 +55,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | Agent operations and governance | #67~#75, #38 | skills, AGENTS, accessibility, contribution rules | in main |
 | Translation, QA and claims | #76, #78~#83 | docs sync, executable QA, claim checks, translation-ready report, 0.0.6 and Windows coverage | in main |
 | Reachable remediation / 0.0.7 | Issue #84 → PR #85 | lockfile/range-aware `clears`, blocker names, and safer `overrides` guidance | in main |
+| Post-0.0.7 hardening | #95, #101~#115 | frozen contracts, scanner-aware baseline/history, manager-specific actions and agent prompts, benchmark scoring, and bookkeeping/regression fixes | in main |
 
 ## What you can use on main today
 
@@ -84,6 +86,8 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 - [[Quality-Gates]] — public quality bar and the release gates
 - [[QA-Cases]] — reusable QA check list
 - [[QA-Reports]] — public check summaries by date
+- [Repository docs](https://github.com/zero-shelter/zero-shelter/tree/main) — canonical behavior, commands and detailed QA
+- [Stability contract](https://github.com/zero-shelter/zero-shelter/blob/main/docs/STABILITY.md) — frozen exit codes and JSON shape
 
 ## Current v1 scope
 
@@ -128,8 +132,9 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 |---|---|
 | `main` | judge·baseline·lockfile-aware remediation·SARIF·HTML·history·agent hook·Claude Code plugin 포함 |
 | 입력 | npm/pnpm audit 실행, `osv-scanner` 선택 실행, npm 6/pnpm advisories 형식 지원. yarn v1은 osv-scanner 경로 사용 |
-| 테스트 | 26개 파일, 246개 테스트 통과 |
-| CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
+| 테스트 | 33개 파일, 311개 테스트 통과 |
+| 현재 commit | 2026-08-29 기준 `00256f2` |
+| CI | Ubuntu·macOS·Windows 테스트, 패키지 설치 QA, agent-surface QA, 저장소 자체 실행, 서드파티 문서 freshness 검사 |
 | 패키지 | `0.0.7` preview가 npm에 publish됨. GitHub Release + OIDC workflow로 배포 |
 | benchmark | 외부 저장소 4개 캡처, 47~54% 보고량 감소. 정답 라벨은 아직 없음 |
 
@@ -161,6 +166,7 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 | Agent 운영·거버넌스 | #67~#75, #38 | skill, AGENTS, 접근성, 기여 규칙 | main 반영 |
 | 번역·QA·주장 검증 | #76, #78~#83 | 문서 동기화, 실행 QA, 주장 검사, 번역 가능한 리포트, 0.0.6·Windows 보강 | main 반영 |
 | 도달 가능한 조치 / 0.0.7 | Issue #84 → PR #85 | lockfile/range 기반 `clears`, blocker 이름, 안전한 `overrides` 안내 | main 반영 |
+| 0.0.7 이후 보강 | #95, #101~#115 | 계약 고정, scanner-aware baseline/history, package manager별 조치·agent prompt, benchmark scoring, bookkeeping·회귀 수정 | main 반영 |
 
 ## 현재 main에서 사용할 수 있는 것
 
@@ -190,6 +196,8 @@ scanner output → normalize → merge vulnerabilities → rank → baseline
 - [[Quality-Gates]] — 공개 품질 기준과 출시 게이트
 - [[QA-Cases]] — 재사용 가능한 QA 검사 목록
 - [[QA-Reports]] — 날짜별 공개 검사 요약
+- [저장소 문서](https://github.com/zero-shelter/zero-shelter/tree/main) — 동작·명령·상세 QA 정본
+- [Stability contract](https://github.com/zero-shelter/zero-shelter/blob/main/docs/STABILITY.md) — 고정된 exit code와 JSON shape
 
 ## 현재 v1 범위
 

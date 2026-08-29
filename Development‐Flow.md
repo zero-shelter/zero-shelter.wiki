@@ -36,6 +36,7 @@ flowchart LR
 | Translation, QA and claims | #76, #78~#83 | product docs synced with the CLI, executable QA, claim checks, logical CSS, 0.0.6 release, Windows coverage | merged |
 | Reachable remediation / 0.0.7 | Issue #84 → PR #85 | lockfile/range-aware `clears`, blocker names, safer `overrides` guidance | merged |
 | Contribution governance | #38 | contributor/Owner rules, issue and PR templates | merged |
+| Post-0.0.7 hardening | #95, #101~#115 | frozen contracts, scanner-aware baseline/history, manager-specific actions and agent prompts, benchmark scoring, and bookkeeping/regression fixes | merged |
 
 ## PRs
 
@@ -62,6 +63,10 @@ flowchart LR
 | #76, #78~#83 | translation, QA and claims | docs match the CLI, executable quality gates, claim checks, 0.0.6 and Windows coverage |
 | #85 (Issue #84) | reachable remediation | `clears` only counts reachable upgrades; blockers move to `overrides` guidance in 0.0.7 |
 | #38 | contribution governance | contributor/Owner rules and issue/PR templates |
+| #95 | stability contract | frozen exit codes and top-level JSON shape |
+| #101~#106 | judgment and history | scanner-source facts, baseline rematching/bookkeeping, and agent skill corrections |
+| #107~#112 | remediation and agent surface | package-manager dialects, public-age context, prompt dialect, and hook parity |
+| #113~#115 | benchmark and reliability | decision sheets, regression fixes, and run bookkeeping hardening |
 
 ## Current state of main
 
@@ -72,14 +77,17 @@ npm test
 npm run typecheck
 npm run judge
 npm run qa
+npm run qa:agent
 ```
 
 | Check | Last result |
 |---|---|
-| tests | 26 files, 246 passing |
+| tests | 33 files, 311 passing |
 | typecheck | pass |
 | build | pass |
 | package QA | 14/14 tarball install checks on Linux and Windows |
+| agent QA | 18/18 hook, skills, prompt, and plugin checks |
+| package artifact | 79 files, 110.7 kB packed after build |
 | npm registry | `zero-shelter@0.0.7` latest on the registry |
 | release | GitHub Release plus npm OIDC publish |
 
@@ -135,6 +143,8 @@ flowchart LR
 
 ## PR 목록
 
+0.0.7 이후에는 #95, #101~#115에서 exit code·JSON 계약 고정, scanner-aware baseline/history, package manager별 조치와 agent prompt, benchmark scoring, bookkeeping·회귀 보강이 이어졌습니다.
+
 | PR | 성격 | 사용자에게 주는 의미 |
 |---:|---|---|
 | #23 | npm audit 인입 | scanner 결과를 제품 형식으로 변환 |
@@ -172,10 +182,12 @@ npm run qa
 
 | 확인 항목 | 최신 확인 결과 |
 |---|---|
-| 테스트 | 26개 파일, 246개 통과 |
+| 테스트 | 33개 파일, 311개 통과 |
 | typecheck | 통과 |
 | build | 통과 |
 | package QA | Linux·Windows tarball 설치 QA 14/14 |
+| agent QA | hook·skill·prompt·plugin 검사 18/18 |
+| package artifact | build 후 79개 파일, 110.7 kB packed |
 | npm registry | `zero-shelter@0.0.7` publish 완료, registry의 latest |
 | release | GitHub Release + npm OIDC publish |
 

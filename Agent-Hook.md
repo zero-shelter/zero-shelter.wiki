@@ -8,6 +8,11 @@ reachability check as the human report. The hook does not hand an agent a
 command that leaves a vulnerable copy behind; it names the blocking dependents
 and points to `package.json` `overrides` instead.
 
+The same surface stays accurate for other lockfiles: pnpm receives `pnpm add`
+and `pnpm.overrides`, while yarn receives `yarn add` and `resolutions`. The
+hook withholds a `clears N` count for those managers because only npm's
+`package-lock.json` currently provides the copy-level range reader.
+
 ## Running it
 
 ```bash
@@ -81,6 +86,11 @@ prompt the user typed.
 npm `package-lock.json`이 있으면 사람이 보는 report와 같은 도달성 확인을 거친
 조치 명령을 전달합니다. 취약한 copy를 남기는 `npm i` 명령은 전달하지 않고,
 어떤 dependent와 range가 막는지와 `package.json` `overrides` 경로를 안내합니다.
+
+다른 lockfile에서도 같은 원칙을 지킵니다. pnpm에는 `pnpm add`와
+`pnpm.overrides`, yarn에는 `yarn add`와 `resolutions`를 사용합니다. 현재
+copy 단위 range reader가 있는 것은 npm의 `package-lock.json`뿐이라 다른
+manager에서는 `clears N` count를 표시하지 않습니다.
 
 ## 실행
 
