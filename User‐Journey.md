@@ -51,7 +51,7 @@ npx zero-shelter history --last 5
 npx zero-shelter judge --format sarif --output zero-shelter.sarif
 ```
 
-History records only the runs requested with `--record`. Use the CLI exit code in CI and upload SARIF with the required GitHub permissions. Follow the complete [CI example](https://github.com/zero-shelter/zero-shelter/blob/main/README.md) rather than copying an incomplete workflow fragment.
+History records only the runs requested with `--record`. Use the CLI exit code in CI and upload SARIF with the required GitHub permissions. Follow the complete [CI example](https://github.com/zero-shelter/zero-shelter/blob/main/examples/github-action.yml) rather than copying an incomplete workflow fragment.
 
 Use `--help` for all options, `--version` for the installed version, and `--no-color` for human text without ANSI color. See [[Troubleshooting]] for errors and [[Release]] for package verification.
 
