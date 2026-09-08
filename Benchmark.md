@@ -1,8 +1,8 @@
 # Benchmark
 
-## What is measured today
+## Saved measurements (2026-08-07)
 
-We pinned four repositories we did not write ourselves to specific commits and froze the scanner captures.
+The following measurements use four external repositories pinned to specific commits. The scanner reports are saved in the source repository.
 
 | Repository | raw reports | after judge | reduction | cross-source joins |
 |---|---:|---:|---:|---:|
@@ -16,7 +16,7 @@ We pinned four repositories we did not write ourselves to specific commits and f
 | capture date | 2026-08-07 |
 | npm | 11.4.2 |
 | osv-scanner | 2.5.0 |
-| claim as of today | fewer reports, not better accuracy |
+| measurement scope | fewer reports, not better accuracy |
 | ground truth | none yet |
 
 ## Reproducing
@@ -27,7 +27,7 @@ npm run build
 node bench/evaluate.mjs
 ```
 
-This only reads the frozen `bench/captures/`, so reproducing it needs neither network access nor an installed scanner.
+After dependency installation and building, the evaluation command reads saved `bench/captures/` without network access or an installed scanner.
 
 ## What these numbers say
 
@@ -35,7 +35,7 @@ This only reads the frozen `bench/captures/`, so reproducing it needs neither ne
 - Cutting raw reports by 47–54% means there is less to read before you decide anything.
 - It does not mean the findings that survive are more accurate.
 
-> The honest claim we can make in public stops at **shows you less**. Claiming **shows you the right things** would take independent ground-truth labels.
+These captures measure report consolidation. Ranking accuracy requires independent ground-truth labels. See the [benchmark guide](https://github.com/zero-shelter/zero-shelter/blob/main/bench/README.md) for the current protocol.
 
 ## Labelling protocol
 
@@ -51,9 +51,9 @@ The ranking code was written before the labels existed. Once labels exist, chang
 
 # Benchmark
 
-## 현재 측정값
+## 저장된 측정 결과 (2026-08-07)
 
-도구가 직접 작성하지 않은 외부 저장소 4개를 특정 commit에 고정하고 scanner capture를 동결했습니다.
+외부 저장소 4개의 특정 커밋에서 실행한 스캐너 보고서를 저장했습니다. 아래 수치는 그 자료에서 측정한 결과입니다.
 
 | 저장소 | raw reports | judge 후 | 감소율 | cross-source joins |
 |---|---:|---:|---:|---:|
@@ -78,15 +78,15 @@ npm run build
 node bench/evaluate.mjs
 ```
 
-동결된 `bench/captures/`만 읽으므로 재현 명령에는 네트워크와 scanner 설치가 필요하지 않습니다.
+재현 명령은 저장된 `bench/captures/`를 읽습니다. 의존성 설치와 빌드를 마친 뒤에는 스캐너나 네트워크 없이 비교를 실행할 수 있습니다.
 
 ## 이 숫자가 말하는 것
 
 - 두 source가 서로 다른 GHSA·CVE·OSV 이름으로 같은 advisory를 보고하는 양을 합칠 수 있습니다.
-- raw report를 47~54% 줄였다는 것은 확인할 항목의 부피가 줄었다는 뜻입니다.
+- 보고 건수가 47~54% 줄었다는 것은 해당 자료에서 중복 보고를 합친 결과입니다.
 - 남은 Finding이 실제로 더 정확하다는 뜻은 아닙니다.
 
-> 현재 공개 가능한 정직한 주장은 **적게 보여준다**까지입니다. **맞게 보여준다**를 주장하려면 독립적인 정답 라벨이 필요합니다.
+이 자료는 보고서 병합 결과를 측정합니다. 순위의 정확도를 평가하려면 독립적으로 작성한 정답 라벨이 필요합니다. 최신 절차는 저장소의 벤치마크 안내를 따릅니다.
 
 ## 라벨링 프로토콜
 

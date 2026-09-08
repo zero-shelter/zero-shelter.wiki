@@ -1,31 +1,17 @@
 # Agent Hook
 
-`zero-shelter hook` passes the current project's unresolved dependency findings
-into a coding agent's context.
+`zero-shelter hook` passes outstanding dependency findings and available remediation guidance to a coding agent's context. It does not decide whether a prompt is allowed, rewrite it, or guarantee what an agent will do.
 
-When an npm `package-lock.json` is available, its action commands use the same
-reachability check as the human report. The hook does not hand an agent a
-command that leaves a vulnerable copy behind; it names the blocking dependents
-and points to `package.json` `overrides` instead.
-
-The same surface stays accurate for other lockfiles: pnpm receives `pnpm add`
-and `pnpm.overrides`, while yarn receives `yarn add` and `resolutions`. The
-hook withholds a `clears N` count for those managers because only npm's
-`package-lock.json` currently provides the copy-level range reader.
+See the [hook guide](https://github.com/zero-shelter/zero-shelter/blob/main/docs/AGENT-HOOK.md) for the current contract and [plugin skills](https://github.com/zero-shelter/zero-shelter/tree/main/skills) for setup and review workflows.
 
 ## Running it
 
-```bash
+```sh
 echo '{"cwd":"/path/to/project"}' | npx zero-shelter hook
-
-# the path can also be given explicitly instead of a payload
 npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.json
 ```
 
-The project it inspects comes from `cwd` in the input JSON. If there is no `cwd`,
-or the input is not JSON, it uses the hook process's current directory. `--cwd`
-and `--baseline` are explicit settings and take precedence over the input
-payload.
+The `cwd` in the input JSON selects the project. Missing or invalid JSON falls back to the process directory. Explicit `--cwd` and `--baseline` options take precedence where applicable.
 
 ## Claude Code configuration
 
@@ -39,118 +25,27 @@ payload.
 }
 ```
 
-## Output
+## Results and limits
 
-| Situation | Behaviour |
+| Situation | Result |
 |---|---|
-| Unresolved findings exist | Passes up to 5 of the highest-priority ones, along with any fix command that is available, as `hookSpecificOutput` |
-| More findings or commands exist | States the total and how many were not shown |
-| A direct fix cannot reach every copy | Omits the misleading `npm i` command and explains the blocking dependent/range |
-| All approved in the baseline | Prints nothing |
-| No scanner, baseline error, payload error | Exits quietly |
-| Every execution path | exit code `0` |
+| Outstanding findings | Up to five high-priority findings and available guidance in `hookSpecificOutput`. |
+| Additional findings or commands | Counts indicate how much was omitted. |
+| All findings accepted, no findings, or an error | No context is printed. |
+| Any hook invocation | Exit code `0`; the hook does not block the prompt. |
 
-Example context:
+An empty hook response is not a successful security check. Run `judge` to investigate errors or inspect scanner coverage.
 
-```text
-zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
-- critical minimist (GHSA-XXXX, fixed in 1.2.8)
-Fixable now:
-$ npm i minimist@1.2.8   # clears 2
-Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
-```
+Commands follow the package manager. npm lockfile context can identify installed copies and parent version constraints. pnpm and yarn use their own commands and forced-version syntax; unverified `clears N` counts are withheld. Review overrides and resolutions before applying them because a forced version can break the parent package.
 
-## What it deliberately does not do
+Review an agent's changes and rerun `judge`. Do not use baseline acceptance as a substitute for remediation. The tool covers dependency findings, not source-code analysis, secret scanning, or prompt intent.
 
-| Not done | Why |
-|---|---|
-| Block a prompt | A dependency judge does not decide whether a user's question is allowed |
-| Rewrite a prompt | The hook adds context, it does not change the prompt |
-| Propagate hook failures | A development session should not stop because of security output |
-| Judge risky intent in natural language | The current v1 scope is dependency judgment |
+## 한국어
 
-> The hook is a supporting piece that tells the agent what the security verdict
-> was. SAST, secret scanning and prompt intent detection are out of scope for now.
+`zero-shelter hook`은 검토할 의존성 항목과 가능한 조치 안내를 코딩 에이전트에 전달합니다. 프롬프트를 차단하거나 다시 쓰지 않으며, 에이전트의 행동을 보장하지 않습니다.
 
-The hook does not read prompt content or judge how risky it is. It only adds the
-verdict to `UserPromptSubmit` as context, and it cannot block or rewrite the
-prompt the user typed.
+입력 JSON의 `cwd`로 프로젝트를 지정합니다. JSON이 없거나 잘못되면 프로세스의 현재 디렉터리를 사용하며, 명시한 `--cwd`와 `--baseline` 옵션을 우선 적용합니다. 위 예시로 실행하거나 편집기의 hook 설정에 연결할 수 있습니다.
 
-<details>
-<summary>한국어</summary>
+우선순위가 높은 항목을 최대 5개 전달하고, 생략한 항목이나 명령이 있으면 건수를 표시합니다. 전달할 항목이 없거나 오류가 나면 출력 없이 종료합니다. 항상 종료 코드 `0`을 사용하므로 빈 응답을 보안 검사 통과로 해석하지 않습니다. 문제가 있으면 `judge`로 확인합니다.
 
-# Agent Hook
-
-`zero-shelter hook`은 현재 프로젝트의 미해결 dependency Finding을 코딩 에이전트의 context에 전달합니다.
-
-npm `package-lock.json`이 있으면 사람이 보는 report와 같은 도달성 확인을 거친
-조치 명령을 전달합니다. 취약한 copy를 남기는 `npm i` 명령은 전달하지 않고,
-어떤 dependent와 range가 막는지와 `package.json` `overrides` 경로를 안내합니다.
-
-다른 lockfile에서도 같은 원칙을 지킵니다. pnpm에는 `pnpm add`와
-`pnpm.overrides`, yarn에는 `yarn add`와 `resolutions`를 사용합니다. 현재
-copy 단위 range reader가 있는 것은 npm의 `package-lock.json`뿐이라 다른
-manager에서는 `clears N` count를 표시하지 않습니다.
-
-## 실행
-
-```bash
-echo '{"cwd":"/path/to/project"}' | npx zero-shelter hook
-
-# payload 대신 명시적으로 경로를 지정할 수도 있음
-npx zero-shelter hook --cwd /path/to/project --baseline .zero-shelter/baseline.json
-```
-
-입력 JSON의 `cwd`를 기준으로 프로젝트를 검사합니다. `cwd`가 없거나 JSON이
-아니면 hook 프로세스의 현재 디렉터리를 사용합니다. `--cwd`와 `--baseline`을
-주면 입력 payload보다 이 값을 먼저 씁니다.
-
-## Claude Code 설정
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "npx zero-shelter hook" }] }
-    ]
-  }
-}
-```
-
-## 출력
-
-| 상황 | 동작 |
-|---|---|
-| 미해결 Finding 있음 | 우선순위 높은 최대 5개와 가능한 조치 명령을 `hookSpecificOutput`으로 전달 |
-| 더 많은 Finding·조치 명령 있음 | 전체 개수와 표시하지 않은 개수를 함께 알림 |
-| 하나의 조치가 모든 copy에 도달하지 못함 | 오해를 부르는 `npm i` 명령은 빼고 blocker dependent/range를 설명 |
-| baseline에 모두 승인됨 | 아무것도 출력하지 않음 |
-| scanner 없음·baseline 오류·payload 오류 | 조용히 종료 |
-| 모든 실행 경로 | exit code `0` |
-
-예시 context:
-
-```text
-zero-shelter: this project has 9 unaddressed dependency finding(s) (4 more not shown). Highest priority first:
-- critical minimist (GHSA-XXXX, fixed in 1.2.8)
-Fixable now:
-$ npm i minimist@1.2.8   # clears 2
-Do not introduce versions that reintroduce these. Run `npx zero-shelter judge --explain` for the reasoning behind the order.
-```
-
-## 의도적으로 하지 않는 것
-
-| 하지 않는 것 | 이유 |
-|---|---|
-| prompt 차단 | dependency judge가 사용자의 질문 허용 여부를 결정하지 않음 |
-| prompt 재작성 | hook은 context를 추가할 뿐 prompt를 바꾸지 않음 |
-| hook 실패 전파 | 개발 세션을 보안 출력 때문에 중단하지 않음 |
-| 자연어 위험 의도 판정 | 현재 v1 범위는 dependency judgment임 |
-
-> Hook은 보안 판단을 에이전트에게 알려주는 보조 장치입니다. SAST, secret scanning, prompt intent detection은 현재 범위가 아닙니다.
-
-Hook은 prompt 내용을 읽거나 위험도를 판정하지 않습니다. `UserPromptSubmit`에
-판정 결과를 context로 추가할 뿐이며, 사용자가 입력한 prompt를 차단하거나
-재작성할 수 없습니다.
-
-</details>
+명령과 강제 버전 설정은 패키지 관리자에 맞춥니다. 간접 의존성의 버전을 강제하기 전에는 상위 패키지와의 호환성을 검토합니다. 에이전트의 변경도 검토한 뒤 `judge`를 다시 실행하며, 수정 대신 baseline에 수용해 결과를 없애지 않습니다.

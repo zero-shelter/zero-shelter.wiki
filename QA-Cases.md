@@ -52,7 +52,7 @@ The repository's detailed QA baseline lives in [`docs/qa/`](https://github.com/z
 | BOUNDARY-02 | A report has no findings. | The result distinguishes an empty successful scan from an unreadable scan. | Required |
 | BOUNDARY-03 | Run a read-only command. | `judge` without `--record` or `--update-baseline` does not write to the project. | Required |
 | CONSISTENCY-01 | Equivalent reports arrive in a different order. | Fingerprints, merged findings, ordering, and baseline decisions match. | Required |
-| CONSISTENCY-02 | A scanner source recorded by a baseline is missing later. | The report does not claim that the finding was fixed or no longer reported. | Required |
+| CONSISTENCY-02 | A scanner source recorded by a baseline is missing later. | The report qualifies findings that are no longer reported when a contributing scanner is missing; it does not claim a confirmed fix. | Required |
 | CONSISTENCY-03 | Documentation claims are checked against the CLI. | README commands, formats, and languages remain accepted by the current CLI. | Required |
 
 ## Case lifecycle

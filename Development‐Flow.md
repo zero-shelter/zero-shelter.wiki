@@ -1,6 +1,6 @@
 # Development flow
 
-> Every PR listed below is merged into `main`.
+> Historical record through 2026-08-29 (`00256f2`, version 0.0.7). The checks and open work below describe that point in time. See [releases](https://github.com/zero-shelter/zero-shelter/releases) and [open issues](https://github.com/zero-shelter/zero-shelter/issues) for current status.
 
 ## How the work landed
 
@@ -68,7 +68,7 @@ flowchart LR
 | #107~#112 | remediation and agent surface | package-manager dialects, public-age context, prompt dialect, and hook parity |
 | #113~#115 | benchmark and reliability | decision sheets, regression fixes, and run bookkeeping hardening |
 
-## Current state of main
+## Validation recorded on 2026-08-29
 
 ```bash
 npm ci
@@ -91,7 +91,7 @@ npm run qa:agent
 | npm registry | `zero-shelter@0.0.7` latest on the registry |
 | release | GitHub Release plus npm OIDC publish |
 
-## Still open
+## Work remaining at that time
 
 | Work | Why |
 |---|---|
@@ -104,7 +104,7 @@ npm run qa:agent
 
 # 개발 진행과 PR 흐름
 
-> 아래 PR은 모두 merge되어 `main`에 반영되어 있습니다.
+> 2026-08-29의 `00256f2`·0.0.7까지의 기록입니다. 아래 검사 결과와 남은 작업은 당시 기준이며, 최신 상태는 릴리스와 열린 이슈에서 확인합니다.
 
 ## 개발 흐름
 
@@ -169,7 +169,7 @@ flowchart LR
 | #85 (Issue #84) | 도달 가능한 조치 판별 | `clears`가 실제 도달 가능한 업그레이드만 세고 나머지는 `overrides`로 안내 |
 | #38 | 기여 거버넌스 | contributor/Owner 규칙과 Issue·PR template |
 
-## 현재 main의 실행 기준
+## 2026-08-29에 기록한 검증
 
 ```bash
 npm ci
@@ -180,7 +180,7 @@ npm run judge
 npm run qa
 ```
 
-| 확인 항목 | 최신 확인 결과 |
+| 확인 항목 | 당시 확인 결과 |
 |---|---|
 | 테스트 | 33개 파일, 311개 통과 |
 | typecheck | 통과 |
@@ -191,7 +191,7 @@ npm run qa
 | npm registry | `zero-shelter@0.0.7` publish 완료, registry의 latest |
 | release | GitHub Release + npm OIDC publish |
 
-## 아직 남은 제품 작업
+## 당시 남아 있던 작업
 
 | 작업 | 이유 |
 |---|---|

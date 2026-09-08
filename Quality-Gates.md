@@ -10,7 +10,7 @@ stored scanner reports, and, when it is available, `osv-scanner`.
 They cover the path from scanner input through normalization, alias merging,
 ranking, baseline application, and text, JSON, SARIF, HTML, and hook output.
 
-The repository's detailed baseline is [`docs/qa/README.md`](https://github.com/zero-shelter/zero-shelter/blob/main/docs/qa/README.md); this Wiki page is a reader-friendly summary.
+The repository's detailed baseline is [`docs/qa/README.md`](https://github.com/zero-shelter/zero-shelter/blob/main/docs/qa/README.md); this Wiki page summarizes those requirements.
 
 They do not measure SAST, secret scanning, prompt-intent rules, or model accuracy. Ranking is rule-based. A claim about ranking accuracy requires the independent ground-truth labeling process described in [[Benchmark]].
 
